@@ -1,0 +1,249 @@
+/*
+ * SHORELINE hero
+ *
+ * All numbers come from the original 1920 x 1180 hero.svg ("design units").
+ * --u  = size of one design unit at the current hero width (100cqw / 1920).
+ * --s  = scale used by each outlined-text graphic (defaults to --u).
+ *
+ * >= 1024px  "stage" layout: the original composition, scaled evenly by width.
+ * <  1024px  "flow" layout: full-height hero, photo re-cropped, text re-centred.
+ *
+ * The artwork (photo, gradients, waves) is never animated or transformed.
+ */
+
+.hero {
+  --u: calc(100cqw / 1920);
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 1180;
+  overflow: hidden;
+  background: #171b21;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+/* ---------- Static artwork ---------- */
+
+.hero__art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Photo area: y 0 -> 865.185 of 1180 */
+.hero__photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 73.3208%; /* 865.185 / 1180 */
+  overflow: hidden;
+}
+
+/* Photo rect in the original: x -81.7505, y -58.1816, 2063.54 x 923.366 */
+.hero__photo-img {
+  position: absolute;
+  left: -4.2578%; /* -81.7505 / 1920 */
+  top: -6.7247%; /* -58.1816 / 865.185 */
+  width: 107.4760%; /* 2063.54 / 1920 */
+  height: 106.7247%; /* 923.366 / 865.185 */
+  max-width: none;
+  display: block;
+  object-fit: fill; /* rect and image share the same aspect ratio */
+}
+
+.hero__shade {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* Dark gradient: y 0 -> 632.397 */
+.hero__shade--top {
+  top: 0;
+  height: 73.0937%; /* 632.397 / 865.185 */
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 0.5) 40.7915%,
+    rgb(0 0 0 / 0) 100%
+  );
+}
+
+/* Light gradient: y 632.397 -> 865.185, solid at the bottom */
+.hero__shade--bottom {
+  bottom: 0;
+  height: 26.9063%; /* 232.788 / 865.185 */
+  background: linear-gradient(
+    to top,
+    #dcebf7 5.2885%,
+    rgb(217 233 244 / 0.5) 68.75%,
+    rgb(217 233 244 / 0) 100%
+  );
+}
+
+/* Waves: y 860 -> 1180 */
+.hero__waves {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: 27.1186%; /* 320 / 1180 */
+}
+
+/* ---------- Text ---------- */
+
+.hero__eyebrow,
+.hero__headline,
+.hero__locations {
+  --s: var(--u);
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+}
+
+.outlined {
+  display: block;
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
+  overflow: visible;
+}
+
+.hero__eyebrow {
+  left: calc(737.52 * var(--u));
+  top: calc(157.22 * var(--u));
+}
+
+.hero__headline {
+  left: calc(515.78 * var(--u));
+  top: calc(297.15 * var(--u));
+  display: flex;
+  flex-wrap: nowrap;
+  column-gap: calc(33.67 * var(--s)); /* space between "No" and "Land" */
+}
+
+.hero__locations {
+  left: calc(613.26 * var(--u));
+  top: calc(802.29 * var(--u));
+  display: flex;
+  column-gap: calc(92.97 * var(--s));
+  list-style: none;
+}
+
+/* ---------- Fade-in (text only, opacity only, runs once) ---------- */
+
+.hero-text {
+  opacity: 0;
+}
+
+.hero.is-ready .hero-text {
+  animation: hero-text-fade-in 1.4s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+@keyframes hero-text-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-text,
+  .hero.is-ready .hero-text {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* ---------- Flow layout: tablet & mobile (< 1024px) ---------- */
+
+@media (max-width: 1023.98px) {
+  .hero {
+    --wave-h: 30vw;
+    --photo-x: 50%;
+
+    aspect-ratio: auto;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+  }
+
+  /* Photo ends 5.185 units inside the wave strip, as in the original. */
+  .hero__photo {
+    height: auto;
+    inset: 0 0 calc(var(--wave-h) * 0.98380) 0; /* (320 - 5.185) / 320 */
+  }
+
+  .hero__photo-img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--photo-x) 100%; /* keep the foam edge on the light band */
+  }
+
+  /* Same wave artwork, cropped at the sides instead of squashed. */
+  .hero__waves {
+    height: var(--wave-h);
+  }
+
+  .hero__eyebrow,
+  .hero__headline,
+  .hero__locations {
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero__eyebrow {
+    --s: calc(100cqw / 1060);
+    top: 13.32%; /* 157.22 / 1180 */
+  }
+
+  .hero__headline {
+    --s: calc(100cqw * 0.72 / 887.81); /* full line = 72% of the width */
+    top: 25.18%; /* 297.15 / 1180 */
+  }
+
+  /* Labels keep the original 39.7-unit distance above the end of the photo. */
+  .hero__locations {
+    --s: calc(100cqw / 1060);
+    top: auto;
+    bottom: calc(var(--wave-h) * 0.98380 + 39.72 * var(--s));
+  }
+}
+
+/* ---------- Mobile (< 600px) ---------- */
+
+@media (max-width: 599.98px) {
+  .hero {
+    --wave-h: 36vw;
+    min-height: 600px;
+  }
+
+  .hero__eyebrow {
+    --s: calc(100cqw / 680);
+  }
+
+  /* "There Is No" / "Land B" */
+  .hero__headline {
+    --s: calc(100cqw * 0.84 / 548.28); /* first line = 84% of the width */
+    flex-direction: column;
+    align-items: center;
+    row-gap: calc(12 * var(--s));
+  }
+
+  .hero__locations {
+    --s: calc(100cqw / 680);
+    flex-direction: column;
+    align-items: center;
+    row-gap: calc(16 * var(--s));
+  }
+}
