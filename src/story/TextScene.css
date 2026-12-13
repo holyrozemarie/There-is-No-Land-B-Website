@@ -1,0 +1,148 @@
+/*
+ * Text scene (Scene2.svg / Scene3.svg).
+ * Typography measured from the designs: Figtree Light 36px / 50px line pitch at 1920 wide,
+ * colour #DEECF8, bold word Figtree 700. The blurred black shadow reproduces the designs'
+ * feGaussianBlur(stdDeviation 50) rectangle, sized relative to the text block.
+ */
+
+.scene {
+  --text-size: clamp(1.125rem, 0.6rem + 1.5vw, 2.25rem); /* 18px → 36px (36px at 1920) */
+  --text-line: 1.389; /* 50 / 36 */
+  --text-color: #deecf8;
+  --text-max: 36em; /* each designed line fits on one line on desktop */
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scene__bg {
+  position: absolute;
+  inset: 0;
+  background: var(--scene-bg, #171b21);
+  will-change: transform;
+  container-type: size; /* lets the descent image size itself from the stage (cqw / cqh) */
+}
+
+.scene__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--scene-img-pos, 50% 50%);
+}
+
+/*
+ * Ocean descent: one tall image (never stretched: width follows its aspect ratio), centred
+ * horizontally and as tall as needed to cover the screen with the end view filling it.
+ *   --progress 0  image top at the screen top (the surface)
+ *   --progress 1  the end view (e.g. Scene4.svg's crop) centred on screen
+ * In between it moves straight up, like scrolling down a long page.
+ * Sizes use the stage as a size container (cqw / cqh).
+ */
+.scene__image.scene__image--descent {
+  --image-h: max(100cqw * var(--descent-aspect), 100cqh * var(--descent-fill));
+  inset: 0 auto auto 50%;
+  width: auto;
+  height: var(--image-h);
+  aspect-ratio: 1 / var(--descent-aspect);
+  max-width: none;
+  object-fit: fill;
+  transform: translate3d(
+    -50%,
+    calc(var(--progress, 0) * (50cqh - var(--image-h) * var(--descent-centre))),
+    0
+  );
+  will-change: transform;
+}
+
+.scene__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+}
+
+.scene__text-wrap {
+  position: relative;
+  top: var(--text-offset, 0); /* fine vertical placement from the design */
+  max-width: var(--text-max);
+  font-size: var(--text-size);
+  will-change: opacity, transform;
+}
+
+/* Soft dark area behind the text: no visible edges, never moves. */
+.scene__shadow {
+  position: absolute;
+  inset: var(--shadow-inset, -1.9em -1.7em);
+  background: #000;
+  filter: blur(1.39em);
+  pointer-events: none;
+}
+
+/*
+ * Optional heading (Scene4.svg): the design's outlined condensed type, scaled with the body
+ * text (--s: one design pixel = 1/36 em, since the body is 36px at 1920). On narrow screens
+ * it shrinks to the available width instead of overflowing.
+ */
+.scene__heading {
+  position: relative;
+  margin: 0 0 var(--heading-gap, 2.339em);
+  font-size: 1em;
+}
+
+.scene__heading-art.outlined {
+  --s: calc(1em / 36);
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+}
+
+.scene__text {
+  position: relative;
+  margin: 0;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 1em;
+  line-height: var(--text-line);
+  color: var(--text-color);
+  text-align: center;
+}
+
+.scene__text strong {
+  font-weight: 700;
+}
+
+/* Each line of the design is its own block: the SVG's line breaks, never re-wrapped on desktop. */
+.scene__line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Narrower screens: a designed line may wrap only when it would otherwise overflow. */
+@media (max-width: 1023.98px) {
+  .scene__line {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+/* Phones: lines flow into one paragraph instead of keeping the desktop line breaks. */
+@media (max-width: 767.98px) {
+  .scene__image {
+    object-position: var(--scene-img-pos-mobile, var(--scene-img-pos, 50% 50%));
+  }
+
+  .scene__text--flow .scene__line {
+    display: inline;
+  }
+
+  .scene__text--flow {
+    text-wrap: balance;
+  }
+}
