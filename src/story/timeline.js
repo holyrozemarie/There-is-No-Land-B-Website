@@ -90,7 +90,8 @@ export function sceneState(timeline, i, t, defaults) {
       layerY = -p;
       outgoing = p >= 1 ? 0 : 1;
     } else if (e.type === 'continue') {
-      outgoing = 1; // stays as the background of the next scene
+      // Stays as the next scene's background, and leaves together with it.
+      outgoing = t < next.start ? 1 : sceneState(timeline, i + 1, t, defaults).opacity;
     } else {
       outgoing = 1 - ramp(u, e.outgoing, e.easing);
     }

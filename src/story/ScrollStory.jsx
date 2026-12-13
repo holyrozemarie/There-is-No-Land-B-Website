@@ -18,6 +18,8 @@ export default function ScrollStory({ story, defaults }) {
   const unitRef = useRef(null);
   const stageRef = useRef(null);
   const layerRefs = useRef([]);
+  // Optional per-scene frame updaters (custom scenes register one; see IslandsScene).
+  const updaters = useRef([]);
   const timeline = buildTimeline(story);
 
   useLayoutEffect(() => {
@@ -69,6 +71,9 @@ export default function ScrollStory({ story, defaults }) {
           target.style.transform = translate(bgY);
         }
         if (opacity <= 0) return; // nothing to update on an invisible layer
+
+        // Custom scenes: hand them their local scroll time (screens from their start).
+        updaters.current[i]?.(t - scene.start, { reduceMotion });
 
         animated[i].forEach((item) => {
           const anim = scene.animations?.[item.key];
@@ -139,7 +144,12 @@ export default function ScrollStory({ story, defaults }) {
                 ref={(el) => (layerRefs.current[i] = el)}
                 style={{ zIndex: i + 1, opacity: i === 0 ? 1 : 0, visibility: i === 0 ? 'visible' : 'hidden' }}
               >
-                <Scene scene={scene} />
+                <Scene
+                  scene={scene}
+                  register={(fn) => {
+                    updaters.current[i] = fn;
+                  }}
+                />
               </div>
             );
           })}

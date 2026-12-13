@@ -27,6 +27,167 @@
 import Hero from '../hero/Hero.jsx';
 import oceanDescent from '../assets/ocean-descent.webp';
 import { SCENE4_HEADING } from './scene4Heading.js';
+import IslandsScene from './islands/IslandsScene.jsx';
+import { SCENE5_HEADING } from './islands/scene5Heading.js';
+import CoralScene from './coral/CoralScene.jsx';
+import { SCENE10_HEADING } from './coral/scene10Heading.js';
+import CircleScene from './circle/CircleScene.jsx';
+import { SCENE14_HEADING } from './circle/scene14Heading.js';
+import { SCENE25_HEADING } from './circle/scene25Heading.js';
+import { FRENCH_POLYNESIA_CIRCLE, SOLOMON_ISLANDS_CIRCLE } from './circle/circleSets.js';
+
+/**
+ * Fade in with a subtle rise, then (optionally) fade out with a subtle lift. For labels.
+ * show/hide: [start, end] in screens; rise: screens (0.04 = 4% of the screen height).
+ */
+const fadeLabel = ({ show, hide, rise = 0.04 }) => {
+  const segments = [
+    { start: show[0], end: show[1], easing: 'easeOutQuad', from: { opacity: 0, y: rise }, to: { opacity: 1, y: 0 } },
+  ];
+  if (hide) {
+    segments.push({
+      start: hide[0],
+      end: hide[1],
+      easing: 'easeInQuad',
+      from: { opacity: 1, y: 0 },
+      to: { opacity: 0, y: -rise / 2 },
+    });
+  }
+  return segments;
+};
+
+/** Group brightness steps: [[start, end, from, to], ...] → opacity segments. */
+const tone = (steps) =>
+  steps.map(([start, end, from, to]) => ({
+    start,
+    end,
+    easing: 'easeInOutSine',
+    from: { opacity: from },
+    to: { opacity: to },
+  }));
+
+/*
+ * Scenes 5–9 timeline (screens from the islands scene's start, = the end of Scene 4).
+ * Change the numbers here to retime any step; IslandsScene.jsx needs no change.
+ */
+const ISLANDS_TIMING = {
+  dark: [0, 0.8], //            Scene 4 darkens to #171B21 (the scene's enter fade) …
+  //                            … then 0.8 → 1.05 is the dark pause.
+  fallStart: [1.05, 1.8], //    Scene 5: each island starts falling somewhere in this range
+  fallEnd: [2.4, 2.9], //       … and settles into its scattered place somewhere in this range
+  panel: { show: [2.6, 3.15], hide: [3.75, 4.05] }, //    Scene 5: French Polynesia panel
+  gatherStart: [3.9, 4.25], //  Scene 5 → 6: each island leaves its scattered place here …
+  gatherLength: 0.8, //         … and takes this long to reach its slot in the group
+  //                            5.05 → 5.55: the finished group alone (Scene 6)
+  atolls: { show: [5.55, 6.05], hide: [6.65, 6.95] }, //   Scene 7
+  volcanic: { show: [6.9, 7.35], hide: [7.95, 8.2] }, //   Scene 8
+  limestone: { show: [8.2, 8.65] }, //                     Scene 9 (stays to the end)
+  end: 9.25, //                 Scene 10's fade-in starts here
+};
+
+/*
+ * Scenes 10–13 timeline (screens from the coral scene's start, = the end of Scene 9).
+ * The photograph never moves; only highlights (opacity) and panels change.
+ */
+const CORAL_TIMING = {
+  fade: [0, 0.8], //                                Scene 9 → 10: the photograph fades in
+  intro: { show: [0.55, 1.05], hide: [1.75, 2.05] }, // Scene 10 panel
+  healthy: [1.95, 2.55], //                         Scene 10 → 11: healthy coral brightens …
+  box: { show: [2.05, 2.5] }, //                    … and the panel box appears at its place
+  textHealthy: { show: [2.2, 2.65], hide: [3.3, 3.55] },
+  bleached: [3.4, 4.0], //                          Scene 11 → 12: healthy back to normal while
+  //                                                bleached brightens; the box moves meanwhile
+  textBleached: { show: [3.85, 4.25], hide: [4.85, 5.1] },
+  dead: [4.95, 5.55], //                            Scene 12 → 13: same with dead coral
+  textDead: { show: [5.4, 5.8] }, //                stays to the end
+  end: 6.4, //                                      Scene 14's fade-in starts here
+};
+
+/*
+ * Scenes 14–22 timeline (screens from the circle scene's start, = the end of Scene 13).
+ */
+const CIRCLE_TIMING = {
+  fade: [0, 0.8], //                                Scene 13 → 14: the dark circle scene fades in
+  intro: { show: [0.6, 1.1], hide: [2.0, 2.35] }, // Scene 14 panel
+  shift: [2.15, 2.95], //                           Scene 14 → 15: the circle slides to its place
+  left: [2.6, 3.05], //                             title + legend bars appear
+  legend15: { show: [2.7, 3.15], hide: [4.05, 4.4] }, // Scene 15 legend wording
+  legend16: [4.2, 4.65], //                         Scene 16 legend wording (stays to Scene 21)
+  // Scenes 16–21: when each section lights up. Scene 15 → 16 also brings in the rings and
+  // scale and dims the circle to 0.06; each later step returns the previous section to muted
+  // while the next one lights up (and swaps the centre label: old out, then new in).
+  sections: [
+    [4.05, 4.65], //   16 Îles Sous-le-Vent
+    [5.75, 6.45], //   17 Îles du Vent
+    [7.45, 8.15], //   18 Îles Australes
+    [9.15, 9.85], //   19 Îles Tuamotu (no m/year scale in Scene19.svg)
+    [10.85, 11.55], // 20 Îles Marquises
+    [12.55, 13.25], // 21 Îles Gambie
+  ],
+  noScale: 4, //                                    the section shown without the scale
+  // Scene 21 → 22: the circle slides back to the centre and lights up completely; the
+  // highlighting, rings, scale and left column leave; the summary label appears.
+  final: { fade: [14.25, 15.05], shift: [14.35, 15.25], label: [15.0, 15.45] },
+  end: 16.5, //                                     Scene 23's fade-in starts here
+};
+
+const CIRCLE_SECTION_1 = CIRCLE_TIMING.sections[0];
+const CIRCLE_NO_SCALE = CIRCLE_TIMING.sections[CIRCLE_TIMING.noScale - 1];
+const CIRCLE_AFTER_NO_SCALE = CIRCLE_TIMING.sections[CIRCLE_TIMING.noScale];
+const CIRCLE_LEFT_OUT = [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[0] + 0.4];
+
+/** Centre label of a step: in after the previous one has gone (first: with its section). */
+const stepLabel = (on, off, first) => {
+  const inAt = first ? on : [on[0] + 0.4, on[1]];
+  const outAt = off && [off[0], off[0] + 0.3];
+  return tone(outAt ? [[inAt[0], inAt[1], 0, 1], [outAt[0], outAt[1], 1, 0]] : [[inAt[0], inAt[1], 0, 1]]);
+};
+
+/*
+ * Scenes 25–37 timeline (screens from the Solomon circle scene's start, = the end of Scene 24).
+ * Same rhythm as Scenes 14–22; the legend wording never changes, so the left column comes in
+ * whole with Scene 26.
+ */
+const SOLOMON_TIMING = {
+  fade: [0, 0.8], //                                Scene 24 → 25: the dark circle scene fades in
+  intro: { show: [0.6, 1.1], hide: [2.0, 2.35] }, // Scene 25 panel
+  shift: [2.15, 2.95], //                           Scene 25 → 26: the circle slides to its place
+  left: [2.6, 3.15], //                             title + legend appear (stay to Scene 36)
+  // Scenes 27–36: when each province lights up (Scene 26 → 27 also brings in the rings and
+  // scale and dims the circle to 0.06), as in Scenes 16–21.
+  sections: [
+    [4.05, 4.65], //   27 Choiseul
+    [5.75, 6.45], //   28 Western
+    [7.45, 8.15], //   29 Isabel
+    [9.15, 9.85], //   30 Central
+    [10.85, 11.55], // 31 Honiara
+    [12.55, 13.25], // 32 Guadalcanal
+    [14.25, 14.95], // 33 Malaita (no ±0.5 badges in Scene33.svg)
+    [15.95, 16.65], // 34 Rennell and Bellona
+    [17.65, 18.35], // 35 Makira Ulawa
+    [19.35, 20.05], // 36 Temotu
+  ],
+  noMidScale: 7, //                                 the province shown without the ±0.5 badges
+  // Scene 36 → 37: the circle slides back to the centre and lights up completely.
+  final: { fade: [21.05, 21.85], shift: [21.15, 22.05], label: [21.8, 22.25] },
+  end: 23.3, //                                     Scene 38's fade-in starts here
+};
+
+/** Opacity animations of a circle's section and label layers (Scenes 16–21, 27–36). */
+const circleSteps = (timing = CIRCLE_TIMING) => {
+  const s = timing.sections;
+  const out = {};
+  s.forEach((on, i) => {
+    const off = s[i + 1] || timing.final.fade;
+    out[`section-${i + 1}`] = highlight(on, off);
+    out[`label-${i + 1}`] = stepLabel(on, off, i === 0);
+  });
+  return out;
+};
+
+/** One highlight's opacity: in during `on`, back out during `off` (simultaneous with the next). */
+const highlight = (on, off) =>
+  tone(off ? [[on[0], on[1], 0, 1], [off[0], off[1], 1, 0]] : [[on[0], on[1], 0, 1]]);
 
 /**
  * Text block entrance + exit (mirror images). Distances are in screens; 0.7 is enough to
@@ -176,7 +337,7 @@ export const STORY = {
       id: 'why-these-islands',
       label: 'Why the Solomon Islands and French Polynesia',
       type: 'text',
-      // Last scene: the text leaves at 2.75 and the photograph stays until the end (2.85).
+      // The text leaves at 2.75; the islands scene starts at 2.85 (dark transition).
       hold: 2.05,
       // No background of its own: Scene 3's ocean image stays underneath and its descent
       // ends on exactly Scene4.svg's view. No crossfade.
@@ -198,8 +359,399 @@ export const STORY = {
       },
       animations: {
         // Times from Scene 4's start (story t 3.2): same rhythm as Scene 3. Enters t 3.65 →
-        // 4.55; reading t 4.55 → 5.05; exits t 5.05 → 5.95; the story ends at t 6.05.
+        // 4.55; reading t 4.55 → 5.05; exits t 5.05 → 5.95; the islands scene starts at 6.05.
         text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scenes 5–9 (maket/Scene5–9.svg), one layer, the same 121 island elements throughout
+    // (islands/IslandsScene.jsx):
+    //   5  islands fall into their scattered places; French Polynesia panel
+    //   6  they gather into the group (no text)
+    //   7  Atolls · 8  High volcanic islands · 9  OR Uplifted limestone islands
+    {
+      id: 'islands',
+      label: 'Island types',
+      component: IslandsScene,
+      // Dark transition: the #171B21 scene fades in over Scene 4's deep water.
+      enter: { type: 'fade', length: ISLANDS_TIMING.dark[1], incoming: [0, 1], outgoing: [0.5, 1] },
+      hold: ISLANDS_TIMING.end - ISLANDS_TIMING.dark[1],
+      islands: {
+        fall: {
+          start: ISLANDS_TIMING.fallStart,
+          end: ISLANDS_TIMING.fallEnd,
+          easing: 'easeOutQuad', // drops in from above, then keeps slowing down into place
+          spreadX: 0.3, //  start x: up to ±15% of the screen width from its place
+          spreadY: 0.3, //  start y: up to 30% of the screen height above the top edge
+          driftFrom: 0.3, // sideways drift into place begins 30% into its fall
+          spin: 18, //      max degrees of tilt while falling (0 once settled)
+        },
+        gather: {
+          start: ISLANDS_TIMING.gatherStart,
+          duration: ISLANDS_TIMING.gatherLength,
+          easing: 'easeInOutCubic',
+        },
+      },
+      labels: {
+        // Positions measured from Scene7/8/9.svg (design px; see IslandsScene.css).
+        atolls: {
+          anchor: 'top',
+          y: 259.5,
+          title: 'Atolls',
+          lines: ['ring-shaped coral reefs', 'enclosing or nearly enclosing', 'a central lagoon'],
+        },
+        volcanic: {
+          anchor: 'bottom',
+          y: 1009.9,
+          title: 'High volcanic islands',
+          lines: ['formed by volcanic activity,', 'with mountainous interiors', 'rising above sea level'],
+        },
+        limestone: {
+          anchor: 'bottom',
+          y: 1010,
+          kicker: 'OR',
+          title: 'Uplifted limestone islands',
+          lines: [
+            'formed from ancient coral reef',
+            'limestone that has been raised',
+            'above sea level by geological',
+            'processes',
+          ],
+        },
+      },
+      panel: {
+        heading: SCENE5_HEADING,
+        // Bold as in Scene5.svg: "including 83–84 atolls".
+        lines: [['comprises 118–121 islands, ', { bold: 'including 83–84 atolls' }]],
+        style: {
+          // Measured from Scene5.svg (em of the 36px text): blurred rectangle margins,
+          // heading → text gap, and the block's 3.75px offset below centre.
+          '--shadow-inset': '-2.861em -2.27em -2.653em',
+          '--heading-gap': '0.814em',
+          '--text-offset': '0.104em',
+        },
+      },
+      animations: {
+        // Scene 7: solid islands dim as the Atolls label appears (Scene7.svg), and return to
+        // full brightness for Scene 8 (Scene8.svg).
+        solids: tone([
+          [ISLANDS_TIMING.atolls.show[0], ISLANDS_TIMING.atolls.show[1], 1, 0.4],
+          [ISLANDS_TIMING.atolls.hide[0], ISLANDS_TIMING.volcanic.show[1], 0.4, 1],
+        ]),
+        // Scene 8: atolls dim (Scene8.svg) and stay dimmed in Scene 9 (Scene9.svg).
+        atolls: tone([[ISLANDS_TIMING.atolls.hide[0], ISLANDS_TIMING.volcanic.show[1], 1, 0.4]]),
+        ...Object.fromEntries(
+          ['atolls', 'volcanic', 'limestone'].map((k) => [`label-${k}`, fadeLabel(ISLANDS_TIMING[k])]),
+        ),
+        panel: fadeLabel(ISLANDS_TIMING.panel),
+      },
+    },
+
+    // Scenes 10–13 (maket/Scene10–13.svg), one layer (coral/CoralScene.jsx): one static
+    // underwater photograph; the healthy, bleached and dead coral are highlighted in turn.
+    {
+      id: 'coral',
+      label: 'Coral reef deterioration',
+      component: CoralScene,
+      // Simple opacity fade-in of the photograph over Scene 9: no movement or scaling.
+      enter: { type: 'fade', length: CORAL_TIMING.fade[1], incoming: [0, 1], outgoing: [0.95, 1] },
+      hold: CORAL_TIMING.end - CORAL_TIMING.fade[1],
+      intro: {
+        heading: SCENE10_HEADING,
+        lines: [
+          ['The islands of ', { bold: 'French Polynesia' }, ' are closely connected to the surrounding'],
+          ['coral reefs. Reefs not only contribute to island formation by supplying'],
+          ['sediment, but also act as natural barriers against ocean waves.'],
+          ['Their protective function depends on the health of coral reef ecosystems'],
+        ],
+        style: {
+          // Measured from Scene10.svg (em of the 36px text): blurred rectangle margins,
+          // heading → text gap, and the block's offset below centre.
+          '--shadow-inset': '-2.84em -2.24em -2.18em',
+          '--heading-gap': '2.718em',
+          '--text-offset': '0.343em',
+        },
+      },
+      box: {
+        // Designed rectangles [x, y, width, height] from Scene11/12/13.svg.
+        rects: {
+          healthy: [194, 274.957, 486, 290],
+          bleached: [904, 305.91, 531, 252],
+          dead: [1234, 548.867, 598, 252],
+        },
+        moves: [
+          { from: 'healthy', to: 'bleached', at: CORAL_TIMING.bleached },
+          { from: 'bleached', to: 'dead', at: CORAL_TIMING.dead },
+        ],
+        easing: 'easeInOutCubic',
+        panels: [
+          {
+            key: 'healthy',
+            title: 'healthy coral',
+            lines: ['support marine biodiversity', 'and provide natural coastal', 'protection by reducing wave', 'energy'],
+          },
+          {
+            key: 'bleached',
+            title: 'bleached coral',
+            lines: ['corals lose their symbiotic algae', 'due to environmental stress,', 'becoming white and weakened'],
+          },
+          {
+            key: 'dead',
+            title: 'dead coral',
+            lines: [
+              'corals die, leaving behind skeletons',
+              'that gradually break down, reducing',
+              "the reef's ability to protect the coast",
+            ],
+          },
+        ],
+      },
+      animations: {
+        intro: fadeLabel({ ...CORAL_TIMING.intro, rise: 0.03 }),
+        'highlight-healthy': highlight(CORAL_TIMING.healthy, CORAL_TIMING.bleached),
+        'highlight-bleached': highlight(CORAL_TIMING.bleached, CORAL_TIMING.dead),
+        'highlight-dead': highlight(CORAL_TIMING.dead),
+        box: fadeLabel({ ...CORAL_TIMING.box, rise: 0 }),
+        'text-healthy': fadeLabel({ ...CORAL_TIMING.textHealthy, rise: 0.015 }),
+        'text-bleached': fadeLabel({ ...CORAL_TIMING.textBleached, rise: 0.015 }),
+        'text-dead': fadeLabel({ ...CORAL_TIMING.textDead, rise: 0.015 }),
+      },
+    },
+
+    // Scenes 14–22 (maket/Scene14–22.svg), one layer (circle/CircleScene.jsx): the French
+    // Polynesia circle, introduced behind a panel, its six sections highlighted in turn,
+    // then the whole circle lit (Scene 22).
+    {
+      id: 'circle',
+      label: 'French Polynesia: coastline change around the circle',
+      component: CircleScene,
+      circle: FRENCH_POLYNESIA_CIRCLE,
+      enter: { type: 'fade', length: CIRCLE_TIMING.fade[1], incoming: [0, 1], outgoing: [0.95, 1] },
+      hold: CIRCLE_TIMING.end - CIRCLE_TIMING.fade[1],
+      intro: {
+        heading: SCENE14_HEADING,
+        lead: "The nation's coastline stretches for 8,317 km",
+        lines: ['The six island groups split the circle', 'between them, in the order they lie', 'across the Pacific: west to east'],
+        style: {
+          // Measured from Scene14.svg (em of the 36px text): blurred rectangle margins,
+          // heading → lead gap, and the block's offset below centre.
+          '--shadow-inset': '-2.861em -2.229em -2.228em',
+          '--heading-gap': '1.689em',
+          '--text-offset': '0.317em',
+        },
+      },
+      // The diagram's words, for screen readers (on screen they are outlines from the designs).
+      text: [
+        'Legend: the shore moved into the sea; the sea moved into the land; faster than 1 m a year; slower than 1 m a year.',
+        'Legend: the shoreline advanced; the shoreline retreated; faster; slower. Scale: +1, +0.5, -0.5, -1 m/year.',
+        'Îles Sous-le-Vent: 663 km; 34%, 66%.',
+        'Îles du Vent: 335 km; 56%, 44%.',
+        'Îles Australes: 334 km; 41%, 59%.',
+        'Îles Tuamotu: 6,137 km; 26%, 74%.',
+        'Îles Marquises: 651 km; 62%, 38%.',
+        'Îles Gambie: 200 km; 58%, 42%.',
+        'French Polynesia: 8,317 km; 31% advanced, 69% retreated.',
+      ],
+      animations: {
+        intro: fadeLabel({ ...CIRCLE_TIMING.intro, rise: 0.03 }),
+        // Sideways place: 0 = centred (Scenes 14, 22), 1 = on the right (Scenes 15–21).
+        shift: [
+          { start: CIRCLE_TIMING.shift[0], end: CIRCLE_TIMING.shift[1], easing: 'easeInOutCubic', from: { progress: 0 }, to: { progress: 1 } },
+          { start: CIRCLE_TIMING.final.shift[0], end: CIRCLE_TIMING.final.shift[1], easing: 'easeInOutCubic', from: { progress: 1 }, to: { progress: 0 } },
+        ],
+        // Whole circle: 0.1 (Scenes 14–15) → 0.06 (Scenes 16–21) → 1 (Scene 22), as in the designs.
+        base: tone([
+          [CIRCLE_SECTION_1[0], CIRCLE_SECTION_1[1], 0.1, 0.06],
+          [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[1], 0.06, 1],
+        ]),
+        rings: highlight(CIRCLE_SECTION_1, CIRCLE_TIMING.final.fade),
+        // The scale leaves for the section drawn without it, and comes back for the next one.
+        scale: tone([
+          [CIRCLE_SECTION_1[0], CIRCLE_SECTION_1[1], 0, 1],
+          [CIRCLE_NO_SCALE[0], CIRCLE_NO_SCALE[0] + 0.4, 1, 0],
+          [CIRCLE_AFTER_NO_SCALE[0], CIRCLE_AFTER_NO_SCALE[0] + 0.4, 0, 1],
+          [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[0] + 0.4, 1, 0],
+        ]),
+        ...circleSteps(),
+        'label-all': highlight(CIRCLE_TIMING.final.label),
+        left: highlight(CIRCLE_TIMING.left, CIRCLE_LEFT_OUT),
+        'legend-15': highlight(CIRCLE_TIMING.legend15.show, CIRCLE_TIMING.legend15.hide),
+        'legend-16': highlight(CIRCLE_TIMING.legend16, CIRCLE_LEFT_OUT),
+      },
+    },
+
+    // Scene 23: climate refugees (maket/Scene23.svg)
+    {
+      id: 'climate-refugees',
+      label: 'Climate refugees',
+      type: 'text',
+      // The dark background fades in over Scene 22's circle; the text then rises in, as in
+      // Scenes 2–4. Scene 24's transition starts 0.1 after this text has left.
+      enter: { length: 0.8, incoming: [0, 1], outgoing: [0.5, 1] },
+      hold: 2.05,
+      background: { color: '#171B21' },
+      shadow: true,
+      lines: [
+        ['Many atoll residents may become ', { bold: 'climate refugees' }],
+        ['as their islands could become uninhabitable or even disappear entirely'],
+      ],
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene23.svg (em of the 36px text): the blurred rectangle's margins.
+        '--shadow-inset': '-1.667em -1.63em',
+      },
+      animations: {
+        text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scene 24: the Solomon Islands (maket/Scene24.svg)
+    {
+      id: 'solomon-islands',
+      label: 'The Solomon Islands',
+      type: 'text',
+      // Same dark background as Scene 23, so no crossfade: shown over it. The text leaves at
+      // 2.75; Scene 25's circle starts at 2.85.
+      enter: { type: 'continue', length: 0.8 },
+      hold: 2.05,
+      background: { color: 'transparent' },
+      shadow: true,
+      lines: [
+        ['Unlike French Polynesia which is dominated by flat coral atolls —'],
+        ['the ', { bold: 'Solomon Islands' }, ' are mostly rugged, volcanic, and mountainous islands,'],
+        ['with a smaller number of coral atolls and raised coral islands'],
+      ],
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene24.svg (em of the 36px text): the blurred rectangle's margins.
+        '--shadow-inset': '-1.69em -1.64em',
+      },
+      animations: {
+        text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scenes 25–37 (maket/Scene25–37.svg), one layer (circle/CircleScene.jsx, like Scenes
+    // 14–22): the Solomon Islands circle, introduced behind a panel, its ten provinces
+    // highlighted in turn, then the whole circle lit (Scene 37).
+    {
+      id: 'solomon-circle',
+      label: 'Solomon Islands: coastline change around the circle',
+      component: CircleScene,
+      circle: SOLOMON_ISLANDS_CIRCLE,
+      enter: { type: 'fade', length: SOLOMON_TIMING.fade[1], incoming: [0, 1], outgoing: [0.95, 1] },
+      hold: SOLOMON_TIMING.end - SOLOMON_TIMING.fade[1],
+      intro: {
+        heading: SCENE25_HEADING,
+        lead: "The nation's coastline stretches for 10,649 km",
+        lines: ['The 10 provinces split the circle among them,', 'following the island chain from northwest to southeast'],
+        style: {
+          // Measured from Scene25.svg (em of the 36px text): blurred rectangle margins,
+          // heading → lead gap, and the block's offset below centre.
+          '--shadow-inset': '-2.854em -2.264em -2.214em',
+          '--heading-gap': '1.977em',
+          '--text-offset': '0.32em',
+        },
+      },
+      // The diagram's words, for screen readers (on screen they are outlines from the designs).
+      // The summary is Scene37.svg's as drawn (8,317 km there; Scene 25 says 10,649 km).
+      text: [
+        'Legend: the shore moved into the sea; the sea moved into the land; faster than 1 m a year; slower than 1 m a year.',
+        'Scale: +1, +0.5, -0.5, -1 m/year.',
+        'Choiseul: 1,063 km; 59%, 41%.',
+        'Western: 3,498 km; 57%, 43%.',
+        'Isabel: 1,774 km; 59%, 41%.',
+        'Central: 804 km; 55%, 45%.',
+        'Honiara: 13 km; 76%, 24%.',
+        'Guadalcanal: 511 km; 52%, 48%.',
+        'Malaita: 1,361 km; 54%, 46%.',
+        'Rennell and Bellona: 259 km; 88%, 12%.',
+        'Makira Ulawa: 775 km; 61%, 39%.',
+        'Temotu: 591 km; 62%, 38%.',
+        'Solomon Islands: 8,317 km; 57% advanced, 43% retreated.',
+      ],
+      animations: {
+        intro: fadeLabel({ ...SOLOMON_TIMING.intro, rise: 0.03 }),
+        // Sideways place: 0 = centred (Scenes 25, 37), 1 = on the right (Scenes 26–36).
+        shift: [
+          { start: SOLOMON_TIMING.shift[0], end: SOLOMON_TIMING.shift[1], easing: 'easeInOutCubic', from: { progress: 0 }, to: { progress: 1 } },
+          { start: SOLOMON_TIMING.final.shift[0], end: SOLOMON_TIMING.final.shift[1], easing: 'easeInOutCubic', from: { progress: 1 }, to: { progress: 0 } },
+        ],
+        // Whole circle: 0.1 (Scenes 25–26) → 0.06 (Scenes 27–36) → 1 (Scene 37).
+        base: tone([
+          [SOLOMON_TIMING.sections[0][0], SOLOMON_TIMING.sections[0][1], 0.1, 0.06],
+          [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[1], 0.06, 1],
+        ]),
+        rings: highlight(SOLOMON_TIMING.sections[0], SOLOMON_TIMING.final.fade),
+        scale: tone([
+          [SOLOMON_TIMING.sections[0][0], SOLOMON_TIMING.sections[0][1], 0, 1],
+          [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[0] + 0.4, 1, 0],
+        ]),
+        // The ±0.5 badges leave for Malaita (Scene 33) and come back for the next province.
+        'scale-mid': tone([
+          [SOLOMON_TIMING.sections[0][0], SOLOMON_TIMING.sections[0][1], 0, 1],
+          [SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale - 1][0], SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale - 1][0] + 0.4, 1, 0],
+          [SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale][0], SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale][0] + 0.4, 0, 1],
+          [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[0] + 0.4, 1, 0],
+        ]),
+        ...circleSteps(SOLOMON_TIMING),
+        'label-all': highlight(SOLOMON_TIMING.final.label),
+        left: highlight(SOLOMON_TIMING.left, [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[0] + 0.4]),
+      },
+    },
+
+    // Scene 38: the question (maket/Scene38.svg)
+    {
+      id: 'habitable-land',
+      label: 'More habitable land?',
+      type: 'text',
+      // The dark background fades in over Scene 37's circle, as Scene 23 does over Scene 22.
+      // The text leaves at 2.75; Scene 39's text starts at 2.85.
+      enter: { length: 0.8, incoming: [0, 1], outgoing: [0.5, 1] },
+      hold: 2.05,
+      background: { color: '#171B21' },
+      shadow: true,
+      lines: [["Does an increase in an island’s area mean more habitable land?"]],
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene38.svg (em of the 36px text): the blurred rectangle's margins.
+        '--shadow-inset': '-1.69em -1.753em -1.64em',
+      },
+      animations: {
+        text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scene 39: safer to live on? (maket/Scene39.svg). The last scene.
+    {
+      id: 'safer-to-live-on',
+      label: 'Safer to live on?',
+      type: 'text',
+      // Same dark background as Scene 38, so no crossfade: shown over it (as Scene 24 over 23).
+      enter: { type: 'continue', length: 0.8 },
+      hold: 1.6, // the text stays to the end of the page
+      background: { color: 'transparent' },
+      shadow: true,
+      lines: [
+        ['Even if an island grows in size, this does not necessarily make it safer to live on,'],
+        ['as such factors as access to clean drinking water can still pose significant challenges'],
+      ],
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene39.svg (em of the 36px text): the blurred rectangle's margins.
+        '--shadow-inset': '-1.69em -1.72em -1.644em',
+        // The second line is 37.2em wide: room for it on one line, as designed.
+        '--text-max': '38em',
+      },
+      animations: {
+        // Rises in like every text block before it; it does not leave (end of the story).
+        text: {
+          start: 0.45,
+          end: 1.35,
+          easing: 'easeOutQuad',
+          from: { opacity: 0, y: 0.7 },
+          to: { opacity: 1, y: 0 },
+        },
       },
     },
   ],

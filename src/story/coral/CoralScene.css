@@ -1,0 +1,120 @@
+/*
+ * Scenes 10–13: coral (maket/Scene10–13.svg).
+ *
+ * The photograph sits in the designs at x -88.33, 2096.66 x 1180 on the 1920 x 1180 frame:
+ * the image's own aspect (1672 x 941), covering the frame and centred. .coral__plate is that
+ * box at every screen size; the base photo and the highlight cut-outs are all placed inside
+ * it in % of the photo, so they stay aligned to the pixel.
+ *
+ * CoralScene.jsx sets --g, --ox, --oy (the 1920 x 1180 composition fitted to the screen, as
+ * in the islands scene) and the box's designed rectangle --bx, --by, --bw, --bh.
+ */
+
+.coral {
+  --photo-aspect: 1672 / 941;
+  background: #171b21;
+  container-type: size;
+}
+
+.coral__plate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 1672 / 941);
+  aspect-ratio: var(--photo-aspect);
+  transform: translate(-50%, -50%);
+}
+
+.coral__photo,
+.coral__highlight {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.coral__photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.coral__highlight {
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* ---------- Scene 10 panel (centred; TextScene building blocks) ---------- */
+.coral__intro {
+  pointer-events: none;
+}
+
+.coral__intro .scene__text-wrap {
+  opacity: 0;
+}
+
+/* ---------- Scenes 11–13 box ----------
+ * Measured from the SVGs: box #171B21 at 60%; title Figtree Bold 36px, text Figtree Light
+ * 32px, 38px line pitch, #DEECF8; text 40px from the box's left edge, first line box
+ * 46.8px below its top.
+ */
+.coral-box {
+  position: absolute;
+  left: calc((var(--ox) + var(--bx) * var(--g)) * 1px);
+  top: calc((var(--oy) + var(--by) * var(--g)) * 1px);
+  width: calc(var(--bw) * var(--g) * 1px);
+  height: calc(var(--bh) * var(--g) * 1px);
+  display: grid;
+  align-content: start;
+  padding: 1.4625em 1.25em 0;
+  box-sizing: border-box;
+  background: rgb(23 27 33 / 0.6);
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: calc(32px * var(--g));
+  color: #deecf8;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* All texts share one cell, so the box never jumps when they crossfade. */
+.coral-box__text {
+  grid-area: 1 / 1;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.coral-box__title {
+  margin: 0 0 0.372em; /* 13.4px */
+  font-size: 1.125em; /* 36px */
+  font-weight: 700;
+  line-height: 1.0556; /* 38px */
+}
+
+.coral-box__body {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.1875; /* 38px */
+}
+
+.coral-box__line {
+  display: block;
+}
+
+/* ---------- Portrait screens: the box sits low and centred, sized by its text ---------- */
+.coral--portrait .coral-box {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: max(6%, 1.5rem);
+  width: min(calc(100% - 2.5rem), 34rem);
+  height: auto;
+  margin: 0 auto;
+  padding: 1.2em 1.25em 1.3em;
+  font-size: clamp(15px, 4.2vw, 22px);
+  white-space: normal;
+}
+
+.coral--portrait .coral-box__line {
+  display: inline;
+}

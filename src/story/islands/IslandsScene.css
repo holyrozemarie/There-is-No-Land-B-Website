@@ -1,0 +1,124 @@
+/*
+ * Scenes 5–9: islands (maket/Scene5–9.svg).
+ *
+ * IslandsScene.jsx sets, on resize:
+ *   --g    design px → screen px (the 1920 x 1180 composition fitted to the screen)
+ *   --ox, --oy   screen position of the design's (0, 0), in px (unitless)
+ * Labels use them, so they stay locked to the island group at every size.
+ * Portrait screens under 1024 px: the group sits at the top and labels go below it
+ * (--label-left, --label-top).
+ */
+
+.islands {
+  background: #171b21;
+}
+
+.islands__bg {
+  position: absolute;
+  inset: 0;
+  background: #171b21;
+}
+
+.islands__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.islands__solids,
+.islands__atolls {
+  will-change: opacity;
+}
+
+/* Island styles from the designs (stroke widths are in design px; they scale with --g). */
+.island--a path {
+  fill: #3c9bb1;
+  stroke: #e8dcc4;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.island--s path {
+  fill: #e8dcc4;
+  stroke: #e8dcc4;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Labels (Scenes 7–9) ----------
+ * Measured from the SVGs: titles Figtree Bold 36px, text Figtree Light 32px, 38px line
+ * pitch, left edge x 1417.3. --label-y: top of the first line box (anchor top) or bottom
+ * of the last line box (anchor bottom), in design px.
+ */
+.islands-label {
+  position: absolute;
+  left: calc((var(--ox) + 1417.3 * var(--g)) * 1px);
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: calc(32px * var(--g));
+  color: #deecf8;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.islands-label--top {
+  top: calc((var(--oy) + var(--label-y) * var(--g)) * 1px);
+}
+
+.islands-label--bottom {
+  bottom: calc(100% - (var(--oy) + var(--label-y) * var(--g)) * 1px);
+}
+
+.islands-label__inner {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.islands-label__kicker,
+.islands-label__title {
+  margin: 0;
+  font-size: 1.125em; /* 36px */
+  font-weight: 700;
+  line-height: 1.0556; /* 38px */
+}
+
+.islands-label__kicker {
+  margin-bottom: 0.87em; /* "OR": 31.3px above the title's line box */
+  color: #6c6c6c;
+}
+
+.islands-label__title {
+  margin-bottom: 0.372em; /* 13.4px */
+}
+
+.islands-label__text {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.1875; /* 38px */
+}
+
+.islands-label__line {
+  display: block;
+}
+
+/* Scene 5 panel sits above the islands and labels. */
+.islands__panel {
+  pointer-events: none;
+}
+
+.islands__panel .scene__text-wrap {
+  opacity: 0;
+}
+
+/* ---------- Portrait (< 1024 px): labels below the group ---------- */
+.islands--portrait .islands-label {
+  left: var(--label-left);
+  right: var(--label-left);
+  top: var(--label-top);
+  bottom: auto;
+  font-size: clamp(15px, 4.2vw, 22px);
+  white-space: normal;
+}

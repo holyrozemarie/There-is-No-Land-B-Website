@@ -1,0 +1,87 @@
+/*
+ * Scenes 14–17: the French Polynesia circle (maket/Scene14–17.svg, 1920 x 1300 designs).
+ *
+ * CircleScene.jsx sets the boxes (px): --circle-x/-y/-size (the circle's layers) and
+ * --left-x/-y/-w (title + legend). Layers inside a box all fill it, so they line up exactly.
+ */
+
+.circle {
+  background: #161b20;
+}
+
+.circle__plate,
+.circle__left {
+  position: absolute;
+  pointer-events: none;
+}
+
+.circle__plate {
+  left: var(--circle-x);
+  top: var(--circle-y);
+  width: var(--circle-size);
+  height: var(--circle-size);
+  /*
+   * Scene 14: the circle is centred on the screen, 310 design px (of its 1140 px box) left of
+   * its Scene 15 place. --progress 0 → 1 slides it there (data-anim="shift").
+   */
+  transform: translate3d(calc((var(--progress, 0) - 1) * 310 / 1140 * 100%), 0, 0);
+  will-change: transform;
+}
+
+.circle__left {
+  left: var(--left-x);
+  top: var(--left-y);
+  width: var(--left-w);
+  aspect-ratio: 610 / 520;
+}
+
+.circle__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* The circle's base is visible from the start (dim, as in Scene14.svg). */
+.circle__layer--base {
+  opacity: 0.1;
+}
+
+/* ---------- Scene 14 panel ---------- */
+.circle__intro {
+  pointer-events: none;
+}
+
+.circle__intro .scene__text-wrap {
+  /* 36px at the design size, scaled with the circle on smaller screens */
+  font-size: min(var(--text-size), calc(36px * var(--g, 1)));
+  opacity: 0;
+}
+
+/* "The nation's coastline stretches for 8,317 km": Figtree Bold 36px, 35.8px above the text. */
+.circle__lead {
+  font-weight: 700;
+  margin-bottom: 0.994em;
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .circle__lead {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+/* Portrait: the circle is centred on top in every scene; no sideways move. Scene 22's label
+ * is drawn for the centred circle (310 px left), so it takes that offset itself here. */
+.circle--portrait .circle__plate {
+  transform: none;
+}
+
+.circle--portrait .circle__layer--label-all {
+  transform: translateX(calc(-310 / 1140 * 100%));
+}
