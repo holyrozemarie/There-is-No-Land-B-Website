@@ -3,6 +3,15 @@
 React + Vite + CSS. Design sources live in `../maket/` (scenes) and `../hero.svg` (title scene).
 They are only read, never modified.
 
+**Live site:** https://holyrozemarie.github.io/There-is-No-Land-B-Website/
+
+## Deploy
+
+Every push to `main` builds the site and publishes it to GitHub Pages
+(`.github/workflows/deploy.yml`; progress in the repository's Actions tab). To redeploy
+without a change: Actions → "Deploy to GitHub Pages" → Run workflow. The repository's
+Settings → Pages → Source must stay on "GitHub Actions".
+
 ## Run
 
 Requires Node.js 20.19+ (or 22.12+).
@@ -21,7 +30,8 @@ scrolls away while the pinned stage rises behind it. Story time runs from −1 (
 (stage pinned), and animations may use negative times to start during that rise.
 After it, one tall scroll track holds **one sticky full-screen stage**. Every scene is a full-screen
 layer on that stage. Scroll position alone sets each layer's opacity and its elements'
-animations, so scrolling back up reverses everything exactly. There is no autoplay.
+animations, so scrolling back up reverses everything exactly. The one exception is the
+water scene (Scenes 40–42): scrolling into it starts a short sequence that then plays by itself.
 
 - `storyConfig.js` is **the one place to edit**: scene order, content, backgrounds, images,
   timing and animations. Its header comment documents every setting.
