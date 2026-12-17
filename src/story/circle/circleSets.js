@@ -68,5 +68,5 @@ export const SOLOMON_ISLANDS_CIRCLE = {
   ],
   left: [{ key: 'left', src: siLeft }],
   circleBox: [700, 80, 1140, 1140],
-  leftBox: [90, 400, 610, 520],
+  leftBox: [90, 420, 610, 520], // the updated Scene26–36.svg: the same place as Scenes 16–21
 };

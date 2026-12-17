@@ -118,6 +118,50 @@
   font-weight: 700;
 }
 
+/* Optional second paragraph (Scene45.svg: one line of space between them). */
+.scene__text + .scene__text {
+  margin-top: var(--paragraph-gap, 1em);
+}
+
+/*
+ * Optional footer line (Scene45.svg: "Research and sources: <link>"): Figtree Light 20px at
+ * 1920 (20/36 of the body), centred, its line box 129px above the bottom of the 1180px-tall
+ * design. Never smaller than 13px; the link may wrap on phones.
+ */
+.scene__footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--footer-bottom, 10.93%);
+  margin: 0;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-weight: 300;
+  font-size: max(0.8125rem, calc(var(--text-size) * 20 / 36));
+  line-height: 1.2;
+  color: var(--text-color);
+  text-align: center;
+  will-change: opacity, transform;
+}
+
+.scene__footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: var(--footer-underline, 0.15em);
+  overflow-wrap: anywhere;
+}
+
+.scene__footer a:hover {
+  color: #fff;
+}
+
+.scene__footer a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 /* Each line of the design is its own block: the SVG's line breaks, never re-wrapped on desktop. */
 .scene__line {
   display: block;

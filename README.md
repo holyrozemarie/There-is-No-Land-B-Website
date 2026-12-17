@@ -37,7 +37,8 @@ animations, so scrolling back up reverses everything exactly. There is no autopl
   It writes styles directly to the DOM, so scrolling never re-renders React.
 - `timeline.js`: the pure timing maths and easing functions.
 - `TextScene.jsx` / `.css`: a reusable scene with a colour or photo background and centred text
-  (Figtree Light 300 with Bold 700 for emphasis, measured from the designs).
+  (Figtree Light 300 with Bold 700 for emphasis, measured from the designs). Optional:
+  an outlined `heading`, several `paragraphs` instead of `lines`, and a `footer` line with a link.
 
 **Adding Scene 4+:** append an entry to `STORY.scenes`. A `type: 'text'` scene needs no new code.
 For a custom layout, pass a React component as `component`. Any element inside it with a
@@ -111,15 +112,20 @@ For a custom layout, pass a React component as `component`. Any element inside i
      **19** Îles Tuamotu · **20** Îles Marquises · **21** Îles Gambie: rings, scale and the
      first section light up; then each section returns to muted while the next one lights
      up, and the centre label swaps. Scene19.svg has no m/year scale, so it fades out there.
+   - Every label has exactly the timing of what it describes (Scenes 15–22 and 27–37): each
+     centre label comes and goes with its section (so during a swap the two labels
+     crossfade), the summary label lights up with the whole circle, the m/year scale comes
+     and goes with the rings, and the legend wording comes in with the legend bars.
    - **22**: the highlighting, scale and left column leave, the circle slides back to the
      centre and lights up completely, with the "French Polynesia 8,317 km" summary label.
    - `src/assets/circle/*.svg`: layers cut from Scene15–22.svg, all with the same viewBox
      and stacked in one box, so they line up exactly: `base` (the whole circle, drawn once;
      its opacity goes 0.1 → 0.06 → 1 as in the designs; at 1 it is Scene 22's lit circle),
      `rings`, `scale`, `section-1…6` (one highlighted section each), `label-1…6` and
-     `label-all` (centre labels); `left` (title + legend bars) and `legend-15/16` (the two
-     legend wordings). Through Scenes 15–21 the circle never moves; only layer opacities
-     change.
+     `label-all` (centre labels); `left` (title + legend bars) and `legend-15/16` (the
+     legend wording of Scene15.svg and Scene16.svg; the updated Scene15.svg has the same
+     wording as Scene 16, so the swap shows no change). Through Scenes 15–21 the circle
+     never moves; only layer opacities change.
    - Scene15.svg has its title and legend 22.9 px higher than Scenes 16–21; the site keeps
      them at the Scene 16 place from Scene 15 on so they never move.
    - All timings: `CIRCLE_TIMING` in `storyConfig.js`.
@@ -135,8 +141,8 @@ For a custom layout, pass a React component as `component`. Any element inside i
    14–22, with its own layers (`src/assets/solomon-circle/`, cut from Scene26–37.svg) and
    timing (`SOLOMON_TIMING`):
    - **25**: the dim circle, centred, behind the "Solomon Islands" panel (`scene25Heading.js`).
-   - **26**: the circle slides to the right; title and legend appear (the legend wording
-     never changes in these designs).
+   - **26**: the circle slides to the right; title and legend appear, in the same place and
+     wording as Scenes 16–21 (the legend never changes in Scenes 26–36).
    - **27** Choiseul · **28** Western · **29** Isabel · **30** Central · **31** Honiara ·
      **32** Guadalcanal · **33** Malaita · **34** Rennell and Bellona · **35** Makira Ulawa ·
      **36** Temotu: one province lights up at a time, as in Scenes 16–21. The scale is two
@@ -145,10 +151,47 @@ For a custom layout, pass a React component as `component`. Any element inside i
    - **37**: the circle slides back to the centre and lights up, with the summary label.
 38. **More habitable land?** (`maket/Scene38.svg`): text scene; its dark background fades in
    over Scene 37's circle, and the question rises in and later leaves upwards.
-39. **Safer to live on?** (`maket/Scene39.svg`): the last scene. Same dark background
-   (`'continue'`, no crossfade); the text rises in and stays to the end of the page. Its
-   second line is 37.2em wide, so this scene allows a 38em text block (`--text-max`).
-   The story is 72.45 screens plus the title screen.
+39. **Safer to live on?** (`maket/Scene39.svg`): same dark background (`'continue'`, no
+   crossfade); the text rises in and later leaves upwards. Its second line is 37.2em wide,
+   so this scene allows a 38em text block (`--text-max`).
+40–41. **Access to safe water** (`maket/Scene40.svg` → `Scene41.svg`, 1920 x 1180 designs,
+   motion after `maket/WaterReference.gif`): one custom scene,
+   `src/story/water/`. It fades in over Scene 39 with four empty glasses (Scene 40). Once it
+   has fully faded in, scrolling has done its part: the sequence plays by itself (about
+   4.5 s). Water streams fall from the top of the screen into all four glasses and the
+   levels rise at the same rate (so the lower ones finish first and their streams stop
+   first), with bubbles under each stream and a rippling surface. The moment the last
+   glass is full (3.6 s), the values and the "FRENCH POLYNESIA" / "SOLOMON ISLANDS"
+   labels fade in (0.56 s) while its stream ends and the surfaces settle. Scrolling back up (or away) resets it to the empty
+   glasses; coming back plays it again from the start. With reduced motion, it shows the
+   final frame at once.
+   - The labels and values are Scene41.svg's (there is no Scene42.svg yet).
+   - `src/assets/water/*.svg`, cut from Scene40/41.svg with the same viewBox: `text` (title,
+     subtitle, years; never moves), `glass-back`, `water-1…4` (Scene 41's water of each
+     glass, exactly its final level 92 / 81.8 / 78.7 / 67.5), `glass-front-empty` (Scene 40's
+     outlines and highlights) and `glass-front-full` (Scene 41's), `values`, `labels`.
+   - Each water layer only slides up inside its glass's interior box (`overflow: hidden`), so
+     at the end it sits exactly where Scene 41 has it. Streams, bubbles and ripples are drawn
+     in one SVG overlay (`WaterScene.jsx`). Every frame is computed from the time since the
+     trigger, so the sequence always plays the same. The glass fronts are stacked above the
+     water.
+   - All timings: `WATER_TIMING` in `storyConfig.js` (`trigger` in screens; `play` in seconds).
+     Scene 43 starts fading in 2 screens after the trigger; scrolling back into the water
+     scene from Scene 43 plays the sequence again.
+43. **Access was already lower** (`maket/Scene43.svg`): text scene; its dark background fades
+   in over the filled glasses (as Scene 38 over Scene 37's circle), and the text rises in
+   and later leaves upwards.
+44. **What Shoreline Change Cannot Tell Us** (`maket/Scene44.svg`): same dark background
+   (`'continue'`, no crossfade); the design's outlined condensed heading above three lines
+   of text (`src/story/scene44Heading.js`, generated from `Scene44.svg`; do not edit it by
+   hand). The text rises in and later leaves upwards.
+45. **Looking beyond the coastline** (`maket/Scene45.svg`): the last scene. Same dark
+   background (`'continue'`); two paragraphs (`paragraphs` in the config: `TextScene`
+   renders each as its own paragraph, `--paragraph-gap` apart) rise in and stay to the end
+   of the page. Below them, the "Research and sources:" line with its link
+   (`footer: { text, href }`; Figtree Light 20px at 1920, never under 13px; the link opens
+   in a new tab) fades in as the text settles.
+   The story is 73.4 screens plus the title screen.
 ## Title scene details
 
 - `src/hero/heroPaths.js`: generated from `hero.svg` (outlined typography and wave paths). Do not edit it by hand.

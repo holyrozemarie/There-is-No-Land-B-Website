@@ -35,6 +35,8 @@ import CircleScene from './circle/CircleScene.jsx';
 import { SCENE14_HEADING } from './circle/scene14Heading.js';
 import { SCENE25_HEADING } from './circle/scene25Heading.js';
 import { FRENCH_POLYNESIA_CIRCLE, SOLOMON_ISLANDS_CIRCLE } from './circle/circleSets.js';
+import WaterScene from './water/WaterScene.jsx';
+import { SCENE44_HEADING } from './scene44Heading.js';
 
 /**
  * Fade in with a subtle rise, then (optionally) fade out with a subtle lift. For labels.
@@ -110,38 +112,36 @@ const CIRCLE_TIMING = {
   fade: [0, 0.8], //                                Scene 13 → 14: the dark circle scene fades in
   intro: { show: [0.6, 1.1], hide: [2.0, 2.35] }, // Scene 14 panel
   shift: [2.15, 2.95], //                           Scene 14 → 15: the circle slides to its place
-  left: [2.6, 3.05], //                             title + legend bars appear
-  legend15: { show: [2.7, 3.15], hide: [4.05, 4.4] }, // Scene 15 legend wording
-  legend16: [4.2, 4.65], //                         Scene 16 legend wording (stays to Scene 21)
+  left: [2.6, 3.05], //                             title + legend bars appear …
+  // … and with them the Scene 15 legend wording. Scene15.svg now has the same wording as
+  // Scene16.svg, so Scene 16's layer comes in over it while it stays, and it leaves only
+  // then: no visible change.
+  legend15: { show: [2.6, 3.05], hide: [4.25, 4.55] },
+  legend16: [3.8, 4.25], //                         Scene 16 legend wording (stays to Scene 21)
   // Scenes 16–21: when each section lights up. Scene 15 → 16 also brings in the rings and
   // scale and dims the circle to 0.06; each later step returns the previous section to muted
-  // while the next one lights up (and swaps the centre label: old out, then new in).
+  // while the next one lights up, and the centre labels swap at exactly the same time.
+  // Same pace as Scenes 27–36: a section every 1.1 screens, 0.7-screen crossfades.
   sections: [
-    [4.05, 4.65], //   16 Îles Sous-le-Vent
-    [5.75, 6.45], //   17 Îles du Vent
-    [7.45, 8.15], //   18 Îles Australes
-    [9.15, 9.85], //   19 Îles Tuamotu (no m/year scale in Scene19.svg)
-    [10.85, 11.55], // 20 Îles Marquises
-    [12.55, 13.25], // 21 Îles Gambie
+    [3.65, 4.25], //   16 Îles Sous-le-Vent
+    [4.75, 5.45], //   17 Îles du Vent
+    [5.85, 6.55], //   18 Îles Australes
+    [6.95, 7.65], //   19 Îles Tuamotu (no m/year scale in Scene19.svg)
+    [8.05, 8.75], //   20 Îles Marquises
+    [9.15, 9.85], //   21 Îles Gambie
   ],
   noScale: 4, //                                    the section shown without the scale
   // Scene 21 → 22: the circle slides back to the centre and lights up completely; the
-  // highlighting, rings, scale and left column leave; the summary label appears.
-  final: { fade: [14.25, 15.05], shift: [14.35, 15.25], label: [15.0, 15.45] },
-  end: 16.5, //                                     Scene 23's fade-in starts here
+  // highlighting, rings, scale and left column leave; the summary label appears with the lit
+  // circle (both during `fade`).
+  final: { fade: [10.25, 11.05], shift: [10.35, 11.25] },
+  end: 12.5, //                                     Scene 23's fade-in starts here
 };
 
 const CIRCLE_SECTION_1 = CIRCLE_TIMING.sections[0];
 const CIRCLE_NO_SCALE = CIRCLE_TIMING.sections[CIRCLE_TIMING.noScale - 1];
 const CIRCLE_AFTER_NO_SCALE = CIRCLE_TIMING.sections[CIRCLE_TIMING.noScale];
 const CIRCLE_LEFT_OUT = [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[0] + 0.4];
-
-/** Centre label of a step: in after the previous one has gone (first: with its section). */
-const stepLabel = (on, off, first) => {
-  const inAt = first ? on : [on[0] + 0.4, on[1]];
-  const outAt = off && [off[0], off[0] + 0.3];
-  return tone(outAt ? [[inAt[0], inAt[1], 0, 1], [outAt[0], outAt[1], 1, 0]] : [[inAt[0], inAt[1], 0, 1]]);
-};
 
 /*
  * Scenes 25–37 timeline (screens from the Solomon circle scene's start, = the end of Scene 24).
@@ -154,33 +154,66 @@ const SOLOMON_TIMING = {
   shift: [2.15, 2.95], //                           Scene 25 → 26: the circle slides to its place
   left: [2.6, 3.15], //                             title + legend appear (stay to Scene 36)
   // Scenes 27–36: when each province lights up (Scene 26 → 27 also brings in the rings and
-  // scale and dims the circle to 0.06), as in Scenes 16–21.
+  // scale and dims the circle to 0.06), at the same pace as Scenes 16–21: a province every
+  // 1.1 screens, with 0.7-screen crossfades.
   sections: [
-    [4.05, 4.65], //   27 Choiseul
-    [5.75, 6.45], //   28 Western
-    [7.45, 8.15], //   29 Isabel
-    [9.15, 9.85], //   30 Central
-    [10.85, 11.55], // 31 Honiara
-    [12.55, 13.25], // 32 Guadalcanal
-    [14.25, 14.95], // 33 Malaita (no ±0.5 badges in Scene33.svg)
-    [15.95, 16.65], // 34 Rennell and Bellona
-    [17.65, 18.35], // 35 Makira Ulawa
-    [19.35, 20.05], // 36 Temotu
+    [3.65, 4.25], //   27 Choiseul
+    [4.75, 5.45], //   28 Western
+    [5.85, 6.55], //   29 Isabel
+    [6.95, 7.65], //   30 Central
+    [8.05, 8.75], //   31 Honiara
+    [9.15, 9.85], //   32 Guadalcanal
+    [10.25, 10.95], // 33 Malaita (no ±0.5 badges in Scene33.svg)
+    [11.35, 12.05], // 34 Rennell and Bellona
+    [12.45, 13.15], // 35 Makira Ulawa
+    [13.55, 14.25], // 36 Temotu
   ],
   noMidScale: 7, //                                 the province shown without the ±0.5 badges
-  // Scene 36 → 37: the circle slides back to the centre and lights up completely.
-  final: { fade: [21.05, 21.85], shift: [21.15, 22.05], label: [21.8, 22.25] },
-  end: 23.3, //                                     Scene 38's fade-in starts here
+  // Scene 36 → 37: the circle slides back to the centre and lights up completely, with the
+  // summary label (both during `fade`).
+  final: { fade: [14.65, 15.45], shift: [14.75, 15.65] },
+  end: 16.9, //                                     Scene 38's fade-in starts here
 };
 
-/** Opacity animations of a circle's section and label layers (Scenes 16–21, 27–36). */
+/*
+ * Scenes 40–42. Scroll part (screens from the water scene's start, = the end of Scene 39):
+ * the scene fades in, and once it is `trigger` screens in, the pouring sequence plays by
+ * itself (scrolling back above `trigger` resets it; coming back plays it again).
+ * Sequence part (`play`, in seconds from the trigger). All glasses fill at the same rate,
+ * so the lower levels are reached first; the labels come in the moment the last glass (92)
+ * is full.
+ */
+const WATER_POUR = 0.14; //  the four streams start falling from the top of the screen …
+const WATER_FALL = 0.49; //  … and reach the glass bottoms this much later; the water starts rising
+const WATER_RISE = 2.94; //  how long the fullest glass (92) takes to fill; the others take less
+const WATER_FULL = WATER_POUR + WATER_FALL + WATER_RISE; // the last glass is full (3.57 s)
+const WATER_TIMING = {
+  fade: [0, 0.8], //   Scene 39 → 40: the title and empty glasses fade in
+  trigger: 0.8, //     the sequence starts here (Scene 40 is fully faded in)
+  end: 2.8, //         Scene 43's fade-in starts here, 2 screens after the trigger
+  play: {
+    pour: WATER_POUR,
+    fall: WATER_FALL,
+    rise: WATER_RISE,
+    tail: 0.35, //     when a glass is full, its stream's tail falls in, in this long
+    settle: 0.77, //   ripples and bubbles calm down over this long (all calm at ~4.5 s)
+    front: [0.56, 0.735], // Scene40's glass fronts → Scene41's (tinted bottoms) as the water lands
+    labels: [WATER_FULL, WATER_FULL + 0.56], // the numbers and country labels fade in
+    flowSpeed: 14, //  how fast the streams, ripples and bubbles move, per second
+  },
+};
+
+/**
+ * Opacity animations of a circle's section and label layers (Scenes 16–21, 27–36). Each
+ * centre label has exactly its section's timing: they come in and go out together.
+ */
 const circleSteps = (timing = CIRCLE_TIMING) => {
   const s = timing.sections;
   const out = {};
   s.forEach((on, i) => {
     const off = s[i + 1] || timing.final.fade;
     out[`section-${i + 1}`] = highlight(on, off);
-    out[`label-${i + 1}`] = stepLabel(on, off, i === 0);
+    out[`label-${i + 1}`] = highlight(on, off);
   });
   return out;
 };
@@ -542,7 +575,6 @@ export const STORY = {
       },
       // The diagram's words, for screen readers (on screen they are outlines from the designs).
       text: [
-        'Legend: the shore moved into the sea; the sea moved into the land; faster than 1 m a year; slower than 1 m a year.',
         'Legend: the shoreline advanced; the shoreline retreated; faster; slower. Scale: +1, +0.5, -0.5, -1 m/year.',
         'Îles Sous-le-Vent: 663 km; 34%, 66%.',
         'Îles du Vent: 335 km; 56%, 44%.',
@@ -565,15 +597,17 @@ export const STORY = {
           [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[1], 0.06, 1],
         ]),
         rings: highlight(CIRCLE_SECTION_1, CIRCLE_TIMING.final.fade),
-        // The scale leaves for the section drawn without it, and comes back for the next one.
+        // The scale (the rings' m/year labels) comes and goes with the rings; it also leaves
+        // with the switch to the section drawn without it, and comes back with the next one.
         scale: tone([
           [CIRCLE_SECTION_1[0], CIRCLE_SECTION_1[1], 0, 1],
-          [CIRCLE_NO_SCALE[0], CIRCLE_NO_SCALE[0] + 0.4, 1, 0],
-          [CIRCLE_AFTER_NO_SCALE[0], CIRCLE_AFTER_NO_SCALE[0] + 0.4, 0, 1],
-          [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[0] + 0.4, 1, 0],
+          [CIRCLE_NO_SCALE[0], CIRCLE_NO_SCALE[1], 1, 0],
+          [CIRCLE_AFTER_NO_SCALE[0], CIRCLE_AFTER_NO_SCALE[1], 0, 1],
+          [CIRCLE_TIMING.final.fade[0], CIRCLE_TIMING.final.fade[1], 1, 0],
         ]),
         ...circleSteps(),
-        'label-all': highlight(CIRCLE_TIMING.final.label),
+        // The summary label lights up with the whole circle.
+        'label-all': highlight(CIRCLE_TIMING.final.fade),
         left: highlight(CIRCLE_TIMING.left, CIRCLE_LEFT_OUT),
         'legend-15': highlight(CIRCLE_TIMING.legend15.show, CIRCLE_TIMING.legend15.hide),
         'legend-16': highlight(CIRCLE_TIMING.legend16, CIRCLE_LEFT_OUT),
@@ -656,8 +690,7 @@ export const STORY = {
       // The diagram's words, for screen readers (on screen they are outlines from the designs).
       // The summary is Scene37.svg's as drawn (8,317 km there; Scene 25 says 10,649 km).
       text: [
-        'Legend: the shore moved into the sea; the sea moved into the land; faster than 1 m a year; slower than 1 m a year.',
-        'Scale: +1, +0.5, -0.5, -1 m/year.',
+        'Legend: the shoreline advanced; the shoreline retreated; faster; slower. Scale: +1, +0.5, -0.5, -1 m/year.',
         'Choiseul: 1,063 km; 59%, 41%.',
         'Western: 3,498 km; 57%, 43%.',
         'Isabel: 1,774 km; 59%, 41%.',
@@ -683,19 +716,19 @@ export const STORY = {
           [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[1], 0.06, 1],
         ]),
         rings: highlight(SOLOMON_TIMING.sections[0], SOLOMON_TIMING.final.fade),
-        scale: tone([
-          [SOLOMON_TIMING.sections[0][0], SOLOMON_TIMING.sections[0][1], 0, 1],
-          [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[0] + 0.4, 1, 0],
-        ]),
-        // The ±0.5 badges leave for Malaita (Scene 33) and come back for the next province.
+        // The scale (the rings' m/year labels) comes and goes with the rings.
+        scale: highlight(SOLOMON_TIMING.sections[0], SOLOMON_TIMING.final.fade),
+        // The ±0.5 badges also leave with the switch to Malaita (Scene 33) and come back with
+        // the switch to the next province.
         'scale-mid': tone([
           [SOLOMON_TIMING.sections[0][0], SOLOMON_TIMING.sections[0][1], 0, 1],
-          [SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale - 1][0], SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale - 1][0] + 0.4, 1, 0],
-          [SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale][0], SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale][0] + 0.4, 0, 1],
-          [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[0] + 0.4, 1, 0],
+          [...SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale - 1], 1, 0],
+          [...SOLOMON_TIMING.sections[SOLOMON_TIMING.noMidScale], 0, 1],
+          [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[1], 1, 0],
         ]),
         ...circleSteps(SOLOMON_TIMING),
-        'label-all': highlight(SOLOMON_TIMING.final.label),
+        // The summary label lights up with the whole circle.
+        'label-all': highlight(SOLOMON_TIMING.final.fade),
         left: highlight(SOLOMON_TIMING.left, [SOLOMON_TIMING.final.fade[0], SOLOMON_TIMING.final.fade[0] + 0.4]),
       },
     },
@@ -722,14 +755,15 @@ export const STORY = {
       },
     },
 
-    // Scene 39: safer to live on? (maket/Scene39.svg). The last scene.
+    // Scene 39: safer to live on? (maket/Scene39.svg)
     {
       id: 'safer-to-live-on',
       label: 'Safer to live on?',
       type: 'text',
       // Same dark background as Scene 38, so no crossfade: shown over it (as Scene 24 over 23).
+      // The text leaves at 2.75; Scene 40 starts at 2.85.
       enter: { type: 'continue', length: 0.8 },
-      hold: 1.6, // the text stays to the end of the page
+      hold: 2.05,
       background: { color: 'transparent' },
       shadow: true,
       lines: [
@@ -744,6 +778,115 @@ export const STORY = {
         '--text-max': '38em',
       },
       animations: {
+        text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scenes 40–42 (maket/Scene40.svg → Scene41.svg), one layer (water/WaterScene.jsx): once
+    // scrolled into, water is poured into the four empty glasses by itself and rises to the
+    // levels of Scene41.svg; then the values and country labels appear.
+    {
+      id: 'safe-water',
+      label: 'Access to safe water',
+      component: WaterScene,
+      // Same dark background as Scene 39: the title and empty glasses fade in after its text
+      // has left.
+      enter: { type: 'fade', length: WATER_TIMING.fade[1], incoming: [0, 1], outgoing: [0.5, 1] },
+      hold: WATER_TIMING.end - WATER_TIMING.fade[1],
+      water: WATER_TIMING,
+      text: [
+        'Access to safe water. Population using safely managed drinking water services, %.',
+        'French Polynesia: 92 (2000), 81.8 (2022).',
+        'Solomon Islands: 78.7 (2000), 67.5 (2021).',
+      ],
+      // No scroll animations: once triggered, WaterScene plays the pouring, the glass-front
+      // swap and the labels by itself (WATER_TIMING.play).
+    },
+
+    // Scene 43: access was already lower (maket/Scene43.svg)
+    {
+      id: 'access-lower',
+      label: 'Access was already lower in the Solomon Islands',
+      type: 'text',
+      // The dark background fades in over the glasses, as Scene 38 does over Scene 37's
+      // circle. The text leaves at 2.75; Scene 44's text starts at 2.85.
+      enter: { length: 0.8, incoming: [0, 1], outgoing: [0.5, 1] },
+      hold: 2.05,
+      background: { color: '#171B21' },
+      shadow: true,
+      lines: [
+        ['At the beginning of the period, access was already considerably lower'],
+        ['in the Solomon Islands than in French Polynesia'],
+      ],
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene43.svg (em of the 36px text): the blurred rectangle's margins.
+        '--shadow-inset': '-1.69em -1.689em -1.644em',
+      },
+      animations: {
+        text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scene 44: what shoreline change cannot tell us (maket/Scene44.svg)
+    {
+      id: 'cannot-tell-us',
+      label: 'What shoreline change cannot tell us',
+      type: 'text',
+      // Same dark background as Scene 43, so no crossfade: shown over it (as Scene 24 over 23).
+      enter: { type: 'continue', length: 0.8 },
+      hold: 2.05,
+      background: { color: 'transparent' },
+      shadow: true,
+      heading: SCENE44_HEADING, // the design's outlined condensed headline
+      lines: [
+        ['Satellite measurements show where the coast advances or retreats,'],
+        ['but do not capture land elevation, flood exposure, freshwater availability'],
+        ['or reef condition'],
+      ],
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene44.svg (em of the 36px text): the blurred rectangle's margins,
+        // the heading → text gap, and the block sitting 11.5px below centre.
+        '--shadow-inset': '-2.841em -2.255em -2.2em',
+        '--heading-gap': '1.794em',
+        '--text-offset': '0.321em',
+      },
+      animations: {
+        text: textEntranceExit({ enter: [0.45, 1.35], exit: [1.85, 2.75] }),
+      },
+    },
+
+    // Scene 45: looking beyond the coastline (maket/Scene45.svg). The last scene.
+    {
+      id: 'beyond-the-coastline',
+      label: 'Looking beyond the coastline',
+      type: 'text',
+      // Same dark background as Scene 44: shown over it.
+      enter: { type: 'continue', length: 0.8 },
+      hold: 1.6, // the text stays to the end of the page
+      background: { color: 'transparent' },
+      shadow: true,
+      paragraphs: [
+        [["Understanding an island's habitability requires looking beyond its coastline."]],
+        [
+          ['Freshwater resources, healthy ecosystems and the safety'],
+          ['of local communities are equally important for sustaining life on islands'],
+        ],
+      ],
+      footer: {
+        text: 'Research and sources: ',
+        href: 'https://github.com/holyrozemarie/Pacific-Dataviz-Challenge-2026',
+      },
+      flowOnMobile: true,
+      style: {
+        // Measured from Scene45.svg (em of the 36px text): the blurred rectangle's margins,
+        // one line of space between the paragraphs, the block 1.8px above centre.
+        '--shadow-inset': '-1.572em -1.739em -1.672em',
+        '--paragraph-gap': '1.006em',
+        '--text-offset': '-0.05em',
+      },
+      animations: {
         // Rises in like every text block before it; it does not leave (end of the story).
         text: {
           start: 0.45,
@@ -752,6 +895,7 @@ export const STORY = {
           from: { opacity: 0, y: 0.7 },
           to: { opacity: 1, y: 0 },
         },
+        footer: fadeLabel({ show: [0.9, 1.4], rise: 0.02 }),
       },
     },
   ],

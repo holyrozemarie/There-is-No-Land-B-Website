@@ -1,0 +1,54 @@
+/*
+ * Scenes 40–42: water poured into four glasses (maket/Scene40.svg → Scene41.svg).
+ * WaterScene.jsx sets the plate box (--plate-*: the 1920 x 1180 design fitted to the screen);
+ * every layer fills the plate, so they line up exactly.
+ */
+
+.water {
+  background: #171b21;
+}
+
+.water__plate {
+  position: absolute;
+  left: var(--plate-x);
+  top: var(--plate-y);
+  width: var(--plate-w);
+  height: var(--plate-h);
+  pointer-events: none;
+}
+
+.water__layer,
+.water__fx {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Scene41's numbers and labels, and its full-glass fronts, come in later (WaterScene.jsx). */
+.water__layer[data-water='front-full'],
+.water__layer[data-water='values'],
+.water__layer[data-water='labels'] {
+  opacity: 0;
+}
+
+/* The inside of one glass: its water never leaves it. */
+.water__inside {
+  position: absolute;
+  overflow: hidden;
+}
+
+.water__water {
+  position: absolute;
+  display: block;
+  max-width: none;
+  visibility: hidden;
+  will-change: transform;
+}
+
+/* Streams reach up to the top of the screen, beyond the design's frame. */
+.water__fx {
+  overflow: visible;
+}

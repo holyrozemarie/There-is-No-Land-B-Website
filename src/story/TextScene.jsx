@@ -7,12 +7,17 @@ import './TextScene.css';
  *
  * lines: array of lines (the exact line breaks of the design); each line is an array of
  * segments: a string, or { bold: 'text' }.
+ * paragraphs (optional, instead of lines): several such line arrays, one paragraph each,
+ * --paragraph-gap apart.
  * heading (optional): an outlined-text graphic { label, box, parts } from the design,
  * shown above the lines (label is the accessible text).
+ * footer (optional): { text, href } a small line near the bottom of the screen, text then
+ * the link (opens in a new tab); animated as data-anim="footer".
  * Elements with data-anim are animated by ScrollStory using scene.animations.
  */
 export default function TextScene({ scene }) {
-  const { background = {}, heading, lines = [], shadow, flowOnMobile, label } = scene;
+  const { background = {}, heading, lines = [], shadow, flowOnMobile, label, footer } = scene;
+  const paragraphs = scene.paragraphs || [lines];
 
   const style = {
     '--scene-bg': background.color,
@@ -57,18 +62,29 @@ export default function TextScene({ scene }) {
               <OutlinedText graphic={heading} className="scene__heading-art" />
             </h2>
           )}
-          <p className={`scene__text${flowOnMobile ? ' scene__text--flow' : ''}`}>
-            {lines.map((line, i) => (
-              <span className="scene__line" key={i}>
-                {line.map((seg, j) =>
-                  typeof seg === 'string' ? seg : <strong key={j}>{seg.bold}</strong>,
-                )}
-                {i < lines.length - 1 && ' '}
-              </span>
-            ))}
-          </p>
+          {paragraphs.map((paraLines, k) => (
+            <p className={`scene__text${flowOnMobile ? ' scene__text--flow' : ''}`} key={k}>
+              {paraLines.map((line, i) => (
+                <span className="scene__line" key={i}>
+                  {line.map((seg, j) =>
+                    typeof seg === 'string' ? seg : <strong key={j}>{seg.bold}</strong>,
+                  )}
+                  {i < paraLines.length - 1 && ' '}
+                </span>
+              ))}
+            </p>
+          ))}
         </div>
       </div>
+
+      {footer && (
+        <p className="scene__footer" data-anim="footer">
+          {footer.text}
+          <a href={footer.href} target="_blank" rel="noopener noreferrer">
+            {footer.href}
+          </a>
+        </p>
+      )}
     </section>
   );
 }
