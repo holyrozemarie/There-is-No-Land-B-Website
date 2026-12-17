@@ -190,7 +190,12 @@ const WATER_FULL = WATER_POUR + WATER_FALL + WATER_RISE; // the last glass is fu
 const WATER_TIMING = {
   fade: [0, 0.8], //   Scene 39 → 40: the title and empty glasses fade in
   trigger: 0.8, //     the sequence starts here (Scene 40 is fully faded in)
-  end: 2.8, //         Scene 43's fade-in starts here, 2 screens after the trigger
+  // Scene 41 → 42 (scroll): the title gives way to Scene42.svg's text block and the labels
+  // grow to their Scene 42 size, 1.7 screens after the trigger (the sequence is long over
+  // at any normal reading pace). The title leaves in its first half, the text comes in in
+  // its second.
+  scene42: [2.5, 3.5],
+  end: 4.7, //         Scene 43's fade-in starts here (1.2 screens to read Scene 42)
   play: {
     pour: WATER_POUR,
     fall: WATER_FALL,
@@ -782,9 +787,10 @@ export const STORY = {
       },
     },
 
-    // Scenes 40–42 (maket/Scene40.svg → Scene41.svg), one layer (water/WaterScene.jsx): once
-    // scrolled into, water is poured into the four empty glasses by itself and rises to the
-    // levels of Scene41.svg; then the values and country labels appear.
+    // Scenes 40–42 (maket/Scene40.svg → Scene41.svg → Scene42.svg), one layer
+    // (water/WaterScene.jsx): once scrolled into, water is poured into the four empty glasses
+    // by itself and rises to the levels of Scene41.svg; then the values and country labels
+    // appear. Scrolling on brings Scene42.svg's text block in place of the title.
     {
       id: 'safe-water',
       label: 'Access to safe water',
@@ -798,9 +804,19 @@ export const STORY = {
         'Access to safe water. Population using safely managed drinking water services, %.',
         'French Polynesia: 92 (2000), 81.8 (2022).',
         'Solomon Islands: 78.7 (2000), 67.5 (2021).',
+        'Over the following two decades, the share of the population with access to these services declined by 10.2 pp in French Polynesia and 11.2 pp in the Solomon Islands, relative to their respective 2000 levels.',
       ],
-      // No scroll animations: once triggered, WaterScene plays the pouring, the glass-front
-      // swap and the labels by itself (WATER_TIMING.play).
+      // Once triggered, WaterScene plays the pouring, the glass-front swap and the labels by
+      // itself (WATER_TIMING.play). The only scroll animation is Scene 41 → 42.
+      animations: {
+        step42: {
+          start: WATER_TIMING.scene42[0],
+          end: WATER_TIMING.scene42[1],
+          easing: 'easeInOutSine',
+          from: { progress: 0 },
+          to: { progress: 1 },
+        },
+      },
     },
 
     // Scene 43: access was already lower (maket/Scene43.svg)

@@ -1,10 +1,15 @@
 import { useLayoutEffect, useRef } from 'react';
-import text from '../../assets/water/text.svg';
+import title from '../../assets/water/title.svg';
+import years from '../../assets/water/years.svg';
+import note from '../../assets/water/note.svg';
 import glassBack from '../../assets/water/glass-back.svg';
 import frontEmpty from '../../assets/water/glass-front-empty.svg';
 import frontFull from '../../assets/water/glass-front-full.svg';
 import values from '../../assets/water/values.svg';
-import labels from '../../assets/water/labels.svg';
+import labelFp41 from '../../assets/water/label-fp-41.svg';
+import labelSi41 from '../../assets/water/label-si-41.svg';
+import labelFp42 from '../../assets/water/label-fp-42.svg';
+import labelSi42 from '../../assets/water/label-si-42.svg';
 import water1 from '../../assets/water/water-1.svg';
 import water2 from '../../assets/water/water-2.svg';
 import water3 from '../../assets/water/water-3.svg';
@@ -20,8 +25,14 @@ import './WaterScene.css';
  * resets it to the empty glasses; coming back plays it again. With reduced motion, it jumps
  * straight to the final frame.
  *
+ * Scene 41 → 42 is an ordinary scroll step (scene.animations.step42 → --progress on the
+ * plate, read by WaterScene.css): the title and subtitle fade out while Scene42.svg's text
+ * block fades in, and the country labels grow to their Scene 42 size (Scene42's own outlines
+ * fade in over them, aligned at every moment). The glasses and values do not change.
+ *
  * Layers, back to front, all cut from the designs (assets/water) and sharing their frame:
- *   text          title, subtitle, years (identical in both designs; never moves)
+ *   title, years  title + subtitle (leave in Scene 42), year labels (never move)
+ *   note          Scene42's text block (shadow, text, the blue "declined")
  *   glass-back    the inside of the four glasses
  *   water-N       Scene41's own water of glass N (body + surface), inside a box clipped to the
  *                 inside of the glass; it rises from below, so at the end it sits exactly as in
@@ -29,7 +40,8 @@ import './WaterScene.css';
  *   fx            drawn here: the streams, the bubbles under them, the surface ripples
  *   glass-front   bottoms, highlights and outlines (Scene40's, swapped for Scene41's when the
  *                 water reaches the bottom: the full glass has a tinted bottom)
- *   values, labels   Scene41's numbers and country names; they come in when the water settles
+ *   values, labels   Scene41's numbers and country names; they come in when the water is
+ *                 full (labels: Scene 41's and Scene 42's outlines of each name)
  *
  * The glasses, text and background never move. All glasses fill at the same rate (the same
  * flow), so the lower final levels are reached first, and their streams stop first.
@@ -328,8 +340,9 @@ export default function WaterScene({ scene, register }) {
 
   return (
     <section className="scene water" ref={rootRef} aria-label={scene.label}>
-      <div className="water__plate" aria-hidden="true">
-        {layer(text)}
+      <div className="water__plate" aria-hidden="true" data-anim="step42">
+        {layer(title, 'title')}
+        {layer(years)}
         {layer(glassBack)}
         {GLASSES.map((g) => (
           <div
@@ -392,7 +405,13 @@ export default function WaterScene({ scene, register }) {
         {layer(frontEmpty, 'front-empty')}
         {layer(frontFull, 'front-full')}
         {layer(values, 'values')}
-        {layer(labels, 'labels')}
+        <div className="water__labels" data-water="labels">
+          <img className="water__layer water__label water__label--fp water__label--41" src={labelFp41} alt="" decoding="async" />
+          <img className="water__layer water__label water__label--si water__label--41" src={labelSi41} alt="" decoding="async" />
+          <img className="water__layer water__label water__label--fp water__label--42" src={labelFp42} alt="" decoding="async" />
+          <img className="water__layer water__label water__label--si water__label--42" src={labelSi42} alt="" decoding="async" />
+        </div>
+        {layer(note, 'note')}
       </div>
 
       {/* The words of the chart, for screen readers (on screen they are outlines). */}

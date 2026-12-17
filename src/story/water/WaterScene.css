@@ -1,5 +1,6 @@
 /*
- * Scenes 40–42: water poured into four glasses (maket/Scene40.svg → Scene41.svg).
+ * Scenes 40–42: water poured into four glasses (maket/Scene40.svg → Scene41.svg), then
+ * Scene42.svg's text block.
  * WaterScene.jsx sets the plate box (--plate-*: the 1920 x 1180 design fitted to the screen);
  * every layer fills the plate, so they line up exactly.
  */
@@ -30,8 +31,52 @@
 /* Scene41's numbers and labels, and its full-glass fronts, come in later (WaterScene.jsx). */
 .water__layer[data-water='front-full'],
 .water__layer[data-water='values'],
-.water__layer[data-water='labels'] {
+.water__labels {
   opacity: 0;
+}
+
+.water__labels {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * Scene 41 → 42 (--progress 0 → 1 on the plate, from the scroll): the title leaves in the
+ * first half, the text block comes in with a slight rise in the second (they share the top
+ * of the screen, so they never overlap), and the country labels grow 5.89% (Scene42.svg's
+ * size), each about its own point (centre x, y 449 of the design). Scene 42's own outlines
+ * are scaled to match Scene 41's at every moment and fade in over them; Scene 41's go only
+ * once they are fully covered, so the labels never dim.
+ */
+.water__layer[data-water='title'] {
+  opacity: calc(1 - 2 * var(--progress, 0));
+}
+
+.water__layer[data-water='note'] {
+  opacity: calc(2 * var(--progress, 0) - 1);
+  transform: translate3d(0, calc((1 - var(--progress, 0)) * 1.6%), 0);
+}
+
+.water__label {
+  transform-origin: var(--label-x) 38.051%; /* y 449 / 1180 */
+}
+
+.water__label--fp {
+  --label-x: 26.885%; /* 516.2 / 1920 */
+}
+
+.water__label--si {
+  --label-x: 73.177%; /* 1405 / 1920 */
+}
+
+.water__label--41 {
+  opacity: calc((1 - var(--progress, 0)) * 1000);
+  transform: scale(calc(1 + 0.0589 * var(--progress, 0)));
+}
+
+.water__label--42 {
+  opacity: var(--progress, 0);
+  transform: scale(calc((1 + 0.0589 * var(--progress, 0)) / 1.0589));
 }
 
 /* The inside of one glass: its water never leaves it. */
