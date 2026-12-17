@@ -112,6 +112,12 @@ For a custom layout, pass a React component as `component`. Any element inside i
      designs (cover, centred), so they stay aligned at every size; only opacities change.
    - All timings: `CORAL_TIMING` in `storyConfig.js`.
    - Portrait screens: the box sits low and centred, sized by its text.
+   - Phones (under 768 px wide): the portrait photographs of `maket/Scene10–13_mobile.png`
+     instead, built the same way (they too differ slightly everywhere):
+     `coral-base-mobile.webp` (Scene10_mobile's unlit photo, 941 x 1671) and
+     `coral-healthy/bleached/dead-mobile.webp` (the lit corals cut from Scene11/12/13_mobile,
+     soft-edged). Each image is a `<picture>`, so a browser loads only the set it shows; the
+     plate covers the screen, centred. Same timings as on desktop.
 14–22. **French Polynesia circle** (`maket/Scene14–22.svg`, 1920 x 1300 designs), one custom
    scene, `src/story/circle/`:
    - **14**: the circle, dim and centred, behind the "French Polynesia" panel (outlined
@@ -164,7 +170,7 @@ For a custom layout, pass a React component as `component`. Any element inside i
 39. **Safer to live on?** (`maket/Scene39.svg`): same dark background (`'continue'`, no
    crossfade); the text rises in and later leaves upwards. Its second line is 37.2em wide,
    so this scene allows a 38em text block (`--text-max`).
-40–41. **Access to safe water** (`maket/Scene40.svg` → `Scene41.svg`, 1920 x 1180 designs,
+40–42. **Access to safe water** (`maket/Scene40.svg` → `Scene41.svg` → `Scene42.svg`, 1920 x 1180 designs,
    motion after `maket/WaterReference.gif`): one custom scene,
    `src/story/water/`. It fades in over Scene 39 with four empty glasses (Scene 40). Once it
    has fully faded in, scrolling has done its part: the sequence plays by itself (about
@@ -175,19 +181,26 @@ For a custom layout, pass a React component as `component`. Any element inside i
    labels fade in (0.56 s) while its stream ends and the surfaces settle. Scrolling back up (or away) resets it to the empty
    glasses; coming back plays it again from the start. With reduced motion, it shows the
    final frame at once.
-   - The labels and values are Scene41.svg's (there is no Scene42.svg yet).
-   - `src/assets/water/*.svg`, cut from Scene40/41.svg with the same viewBox: `text` (title,
-     subtitle, years; never moves), `glass-back`, `water-1…4` (Scene 41's water of each
-     glass, exactly its final level 92 / 81.8 / 78.7 / 67.5), `glass-front-empty` (Scene 40's
-     outlines and highlights) and `glass-front-full` (Scene 41's), `values`, `labels`.
+   - **Scene 42** is an ordinary scroll step after that (`WATER_TIMING.scene42`): the title
+     and subtitle fade out, then Scene42.svg's text block (with its blurred shadow and the
+     blue "declined") fades in with a slight rise in their place, and the two country labels
+     grow to their Scene 42 size (5.89% larger). The glasses, values and years are the same in
+     both designs and do not move. Scrolling back reverses it.
+   - `src/assets/water/*.svg`, cut from Scene40/41/42.svg with the same viewBox: `title`
+     (title + subtitle), `years` (never move), `glass-back`, `water-1…4` (Scene 41's water of
+     each glass, exactly its final level 92 / 81.8 / 78.7 / 67.5), `glass-front-empty`
+     (Scene 40's outlines and highlights) and `glass-front-full` (Scene 41's), `values`,
+     `label-fp/si-41` and `label-fp/si-42` (each country label at its Scene 41 and Scene 42
+     size), `note` (Scene 42's text block).
    - Each water layer only slides up inside its glass's interior box (`overflow: hidden`), so
      at the end it sits exactly where Scene 41 has it. Streams, bubbles and ripples are drawn
      in one SVG overlay (`WaterScene.jsx`). Every frame is computed from the time since the
      trigger, so the sequence always plays the same. The glass fronts are stacked above the
      water.
    - All timings: `WATER_TIMING` in `storyConfig.js` (`trigger` in screens; `play` in seconds).
-     Scene 43 starts fading in 2 screens after the trigger; scrolling back into the water
-     scene from Scene 43 plays the sequence again.
+     Scene 42's step runs 1.7–2.7 screens after the trigger and Scene 43 starts fading in
+     3.9 screens after it; scrolling back into the water scene from Scene 43 plays the
+     sequence again.
 43. **Access was already lower** (`maket/Scene43.svg`): text scene; its dark background fades
    in over the filled glasses (as Scene 38 over Scene 37's circle), and the text rises in
    and later leaves upwards.
@@ -201,7 +214,7 @@ For a custom layout, pass a React component as `component`. Any element inside i
    of the page. Below them, the "Research and sources:" line with its link
    (`footer: { text, href }`; Figtree Light 20px at 1920, never under 13px; the link opens
    in a new tab) fades in as the text settles.
-   The story is 73.4 screens plus the title screen.
+   The story is 75.3 screens plus the title screen.
 ## Title scene details
 
 - `src/hero/heroPaths.js`: generated from `hero.svg` (outlined typography and wave paths). Do not edit it by hand.

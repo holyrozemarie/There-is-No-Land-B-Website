@@ -5,6 +5,10 @@ import base from '../../assets/coral-base.webp';
 import healthy from '../../assets/coral-healthy.webp';
 import bleached from '../../assets/coral-bleached.webp';
 import dead from '../../assets/coral-dead.webp';
+import baseMobile from '../../assets/coral-base-mobile.webp';
+import healthyMobile from '../../assets/coral-healthy-mobile.webp';
+import bleachedMobile from '../../assets/coral-bleached-mobile.webp';
+import deadMobile from '../../assets/coral-dead-mobile.webp';
 import '../TextScene.css';
 import './CoralScene.css';
 
@@ -21,15 +25,35 @@ import './CoralScene.css';
  *             designed position/size to the next while its text crossfades.
  *
  * Everything is a pure function of scroll time, so scrolling up reverses it.
+ *
+ * Phones (under 768px wide) get the portrait photographs of maket/Scene10–13_mobile.png
+ * instead, built the same way: Scene10_mobile's unlit photo as the plate, and a cut-out of
+ * each lit coral from Scene11/12/13_mobile. Each image is a <picture>, so a browser loads
+ * only the set it shows; CoralScene.css switches the plate's shape and the cut-outs' places.
  */
 
-// The highlight cut-outs: [x, y, width, height] in px of the 1672 x 941 photograph.
+// The highlight cut-outs: [x, y, width, height] in px of the 1672 x 941 photograph, and of
+// the 941 x 1671 phone photograph.
 const PHOTO = { w: 1672, h: 941 };
+const PHOTO_MOBILE = { w: 941, h: 1671 };
+const PHONE_MEDIA = '(max-width: 767.98px)'; // same as CoralScene.css
 const OVERLAYS = [
-  { key: 'healthy', src: healthy, rect: [0, 346, 644, 595] },
-  { key: 'bleached', src: bleached, rect: [654, 449, 434, 296] },
-  { key: 'dead', src: dead, rect: [999, 520, 673, 421] },
+  { key: 'healthy', src: healthy, rect: [0, 346, 644, 595], mobile: healthyMobile, mobileRect: [0, 873, 486, 574] },
+  { key: 'bleached', src: bleached, rect: [654, 449, 434, 296], mobile: bleachedMobile, mobileRect: [372, 768, 395, 353] },
+  { key: 'dead', src: dead, rect: [999, 520, 673, 421], mobile: deadMobile, mobileRect: [566, 1045, 375, 626] },
 ];
+
+/** CSS variables placing a cut-out in % of its photograph (desktop and phone). */
+const placeVars = ([x, y, w, h], [mx, my, mw, mh]) => ({
+  '--x': pct(x, PHOTO.w),
+  '--y': pct(y, PHOTO.h),
+  '--w': pct(w, PHOTO.w),
+  '--h': pct(h, PHOTO.h),
+  '--mx': pct(mx, PHOTO_MOBILE.w),
+  '--my': pct(my, PHOTO_MOBILE.h),
+  '--mw': pct(mw, PHOTO_MOBILE.w),
+  '--mh': pct(mh, PHOTO_MOBILE.h),
+});
 
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -90,17 +114,22 @@ export default function CoralScene({ scene, register }) {
     <section className="scene coral" ref={rootRef} aria-label={scene.label}>
       {/* One plate, the photograph's own box: the base and every highlight share it. */}
       <div className="coral__plate" aria-hidden="true">
-        <img className="coral__photo" src={base} alt="" decoding="async" />
-        {OVERLAYS.map(({ key, src, rect: [x, y, w, h] }) => (
-          <img
-            key={key}
-            className="coral__highlight"
-            src={src}
-            alt=""
-            decoding="async"
-            data-anim={`highlight-${key}`}
-            style={{ left: pct(x, PHOTO.w), top: pct(y, PHOTO.h), width: pct(w, PHOTO.w), height: pct(h, PHOTO.h) }}
-          />
+        <picture>
+          <source media={PHONE_MEDIA} srcSet={baseMobile} />
+          <img className="coral__photo" src={base} alt="" decoding="async" />
+        </picture>
+        {OVERLAYS.map(({ key, src, rect, mobile, mobileRect }) => (
+          <picture key={key}>
+            <source media={PHONE_MEDIA} srcSet={mobile} />
+            <img
+              className="coral__highlight"
+              src={src}
+              alt=""
+              decoding="async"
+              data-anim={`highlight-${key}`}
+              style={placeVars(rect, mobileRect)}
+            />
+          </picture>
         ))}
       </div>
 

@@ -39,8 +39,33 @@
 }
 
 .coral__highlight {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
   opacity: 0;
   will-change: opacity;
+}
+
+/*
+ * Phones (CoralScene.jsx PHONE_MEDIA): the portrait photographs of Scene10–13_mobile.png
+ * (941 x 1671), covering the screen and centred, with the cut-outs at their phone places.
+ */
+@media (max-width: 767.98px) {
+  .coral {
+    --photo-aspect: 941 / 1671;
+  }
+
+  .coral__plate {
+    width: max(100cqw, 100cqh * 941 / 1671);
+  }
+
+  .coral__highlight {
+    left: var(--mx);
+    top: var(--my);
+    width: var(--mw);
+    height: var(--mh);
+  }
 }
 
 /* ---------- Scene 10 panel (centred; TextScene building blocks) ---------- */
